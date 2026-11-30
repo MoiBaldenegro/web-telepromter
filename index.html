@@ -15,7 +15,19 @@
 
       <section class="editor" aria-labelledby="script-label">
         <h2 id="script-label"><label for="script">Guion</label></h2>
-        <textarea id="script" disabled></textarea>
+        <div class="editor-field">
+          <label for="script-file">Importar archivo TXT o Markdown</label>
+          <input id="script-file" type="file" accept=".txt,.md" />
+          <p id="script-error" role="status"></p>
+        </div>
+        <div class="editor-field">
+          <label for="script-format">Formato del guion</label>
+          <select id="script-format">
+            <option value="markdown">Markdown</option>
+            <option value="text">Texto plano</option>
+          </select>
+        </div>
+        <textarea id="script" placeholder="Pega o escribe tu guion aquí"></textarea>
       </section>
 
       <section class="reader" aria-labelledby="reader-label">
@@ -23,7 +35,7 @@
           <h2 id="reader-label">Visor de lectura</h2>
           <p class="reader-status">Sin guion</p>
         </header>
-        <div class="reader-display">
+        <div class="reader-display" tabindex="0" role="region" aria-labelledby="reader-label">
           <p>El guion aparecerá aquí.</p>
         </div>
         <div class="reader-controls">
