@@ -1,5 +1,6 @@
 # Handoff
 
-- El descubrimiento del issue #1 quedó completo en `docs/vision.md`. La visión define el flujo de importación, personalización, lectura, grabación y descarga, con criterios de éxito para Chrome y Edge de escritorio en Windows.
-- El resultado de la corrida está en `.factory/outbox/result.json` con estado `done`. Solo se trabajó en documentación de producto y archivos de la fábrica.
-- Siguiente paso: ejecutar el issue de planificación propuesto para definir la arquitectura y el backlog verificable del MVP a partir de `docs/vision.md`.
+- Issue #2 completado. `docs/architecture.md` define el flujo del guion a la descarga, los estados de lectura y captura, la gestión de dispositivos y formatos y el tratamiento de Markdown.
+- `docs/backlog.md` ordena B01–B08 y vincula los cuatro criterios de `docs/vision.md` con verificaciones reproducibles en Chrome y Edge de escritorio en Windows. `.factory/outbox/result.json` propone esas ocho tareas con rol constructor.
+- El repositorio aún no contiene código de producto ni pruebas del MVP. Las verificaciones en navegador se ejecutarán durante la construcción y validación.
+- Siguiente paso. Ejecutar B01 para dejar el esqueleto estático con `npm ci`, `npm test`, `npm run build` y los comandos de desarrollo documentados.

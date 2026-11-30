@@ -5,3 +5,5 @@ Agrega entradas cortas y fechadas; no borres las de otros salvo que ya no sean c
 
 - 2026-11-30 · Issue #1. El MVP se define en `docs/vision.md`. Se eligió una aplicación estática en español, con Chrome y Edge de escritorio en Windows como referencia inicial.
 - 2026-11-30 · La grabación se interpreta como video de cámara y audio de micrófono con descarga local. El teleprompter también funciona por separado y solo las preferencias de lectura se conservan entre sesiones.
+- 2026-11-30 · Issue #2. La arquitectura propone Vite, módulos ES, `node:test` y `markdown-it` con un visor que genera nodos permitidos. La preferencia de pantalla completa se guarda y su activación requiere un gesto tras recargar.
+- 2026-11-30 · Issue #2. Lectura y captura tienen estados independientes. La toma se negocia según capacidades del navegador y la extensión sale del MIME efectivo. V1–V4 en `docs/backlog.md` guían las pruebas de los criterios de éxito en Chrome y Edge para Windows.
