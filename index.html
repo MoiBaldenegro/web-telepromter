@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Teleprompter web</title>
+    <link rel="icon" href="data:," />
+    <script type="module" src="/src/main.js"></script>
+  </head>
+  <body>
+    <main class="workspace">
+      <header class="workspace-header">
+        <h1>Teleprompter web</h1>
+      </header>
+
+      <section class="editor" aria-labelledby="script-label">
+        <h2 id="script-label"><label for="script">Guion</label></h2>
+        <textarea id="script" disabled></textarea>
+      </section>
+
+      <section class="reader" aria-labelledby="reader-label">
+        <header class="reader-header">
+          <h2 id="reader-label">Visor de lectura</h2>
+          <p class="reader-status">Sin guion</p>
+        </header>
+        <div class="reader-display">
+          <p>El guion aparecerá aquí.</p>
+        </div>
+        <div class="reader-controls">
+          <button type="button" disabled>Iniciar lectura</button>
+          <button type="button" disabled>Volver al inicio</button>
+          <button type="button" disabled>Grabar</button>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>
