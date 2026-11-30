@@ -7,6 +7,7 @@ import {
   readPreferences,
   writePreferences,
 } from './preferences.js';
+import { READER_STATES, createReaderController } from './reader.js';
 
 const editor = document.querySelector('#script');
 const fileInput = document.querySelector('#script-file');
@@ -18,6 +19,8 @@ const content = document.querySelector('.reader-content');
 const readerStatus = document.querySelector('.reader-status');
 const preferencesStatus = document.querySelector('#preferences-status');
 const fullscreenButton = document.querySelector('#fullscreen-button');
+const toggleButton = document.querySelector('#reader-toggle');
+const restartButton = document.querySelector('#reader-restart');
 const emptyMessage = content.firstElementChild;
 const importScript = createScriptImporter();
 
@@ -35,6 +38,14 @@ const outputs = {
   fontSize: document.querySelector('#pref-size-value'),
   lineHeight: document.querySelector('#pref-line-height-value'),
   width: document.querySelector('#pref-width-value'),
+};
+
+const TOGGLE_LABELS = {
+  [READER_STATES.EMPTY]: 'Iniciar lectura',
+  [READER_STATES.READY]: 'Iniciar lectura',
+  [READER_STATES.RUNNING]: 'Pausar lectura',
+  [READER_STATES.PAUSED]: 'Reanudar lectura',
+  [READER_STATES.FINISHED]: 'Iniciar lectura',
 };
 
 function getStorage() {
@@ -56,6 +67,7 @@ function updateReader(text = editor.value) {
   display.classList.toggle('reader-display-text', hasScript && format.value === 'text');
   content.replaceChildren(hasScript ? renderScript(document, text, format.value) : emptyMessage);
   display.scrollTop = 0;
+  reading.setAvailable(hasScript);
 }
 
 function syncOutputs() {
@@ -112,6 +124,32 @@ applyPreferences(reader, preferences);
 syncControls();
 updateFullscreenButton(fullscreen.isActive());
 
+const reading = createReaderController({
+  viewport: {
+    getScrollTop: () => display.scrollTop,
+    setScrollTop: (value) => {
+      display.scrollTop = value;
+    },
+    getMaxScroll: () => Math.max(0, display.scrollHeight - display.clientHeight),
+    addScrollListener: (listener) => display.addEventListener('scroll', listener),
+    removeScrollListener: (listener) => display.removeEventListener('scroll', listener),
+  },
+  getSpeed: () => preferences.speed,
+  requestFrame: (callback) => window.requestAnimationFrame(callback),
+  cancelFrame: (id) => window.cancelAnimationFrame(id),
+  now: () => window.performance.now(),
+  keyboardTarget: document,
+  onChange: updateReaderControls,
+});
+
+function updateReaderControls() {
+  const state = reading.getState();
+  toggleButton.textContent = TOGGLE_LABELS[state] ?? 'Iniciar lectura';
+  toggleButton.disabled = state === READER_STATES.EMPTY || state === READER_STATES.FINISHED;
+  restartButton.disabled = state === READER_STATES.EMPTY;
+  reader.dataset.readingState = state;
+}
+
 if (!fullscreen.supported) {
   fullscreenButton.disabled = true;
   fullscreenButton.title = 'La pantalla completa no está disponible en este navegador.';
@@ -132,6 +170,9 @@ fullscreenButton.addEventListener('click', async () => {
   const result = await fullscreen.toggle();
   if (result.error) preferencesStatus.textContent = result.error;
 });
+
+toggleButton.addEventListener('click', () => reading.toggle());
+restartButton.addEventListener('click', () => reading.reset());
 
 editor.addEventListener('input', () => updateReader());
 format.addEventListener('change', () => updateReader());
@@ -156,3 +197,4 @@ fileInput.addEventListener('change', async () => {
 });
 
 updateReader();
+updateReaderControls();
