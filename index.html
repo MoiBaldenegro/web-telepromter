@@ -35,14 +35,53 @@
           <h2 id="reader-label">Visor de lectura</h2>
           <p class="reader-status">Sin guion</p>
         </header>
+
+        <section class="reader-preferences" aria-labelledby="preferences-label">
+          <h3 id="preferences-label">Preferencias de lectura</h3>
+          <div class="preference-grid">
+            <label class="preference-field" for="pref-speed">
+              Velocidad <output id="pref-speed-value" for="pref-speed">40 px/s</output>
+              <input id="pref-speed" type="range" min="5" max="300" step="5" value="40" />
+            </label>
+            <label class="preference-field" for="pref-size">
+              Tamaño <output id="pref-size-value" for="pref-size">1.375 rem</output>
+              <input id="pref-size" type="range" min="1" max="5" step="0.125" value="1.375" />
+            </label>
+            <label class="preference-field" for="pref-line-height">
+              Interlineado <output id="pref-line-height-value" for="pref-line-height">1.5</output>
+              <input id="pref-line-height" type="range" min="1" max="3" step="0.1" value="1.5" />
+            </label>
+            <label class="preference-field" for="pref-width">
+              Ancho <output id="pref-width-value" for="pref-width">100 %</output>
+              <input id="pref-width" type="range" min="40" max="100" step="5" value="100" />
+            </label>
+            <label class="preference-field" for="pref-theme">
+              Fondo
+              <select id="pref-theme">
+                <option value="dark">Oscuro</option>
+                <option value="light">Claro</option>
+              </select>
+            </label>
+            <label class="preference-check" for="pref-mirror">
+              <input id="pref-mirror" type="checkbox" />
+              Espejo
+            </label>
+          </div>
+        </section>
+
         <div class="reader-display" tabindex="0" role="region" aria-labelledby="reader-label">
-          <p>El guion aparecerá aquí.</p>
+          <div class="reader-content">
+            <p>El guion aparecerá aquí.</p>
+          </div>
         </div>
+
         <div class="reader-controls">
           <button type="button" disabled>Iniciar lectura</button>
           <button type="button" disabled>Volver al inicio</button>
           <button type="button" disabled>Grabar</button>
+          <button id="fullscreen-button" type="button" aria-pressed="false">Entrar en pantalla completa</button>
         </div>
+        <p id="preferences-status" role="status"></p>
       </section>
     </main>
   </body>

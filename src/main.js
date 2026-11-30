@@ -1,23 +1,137 @@
 import './styles.css';
 import { createScriptImporter, renderScript } from './script.js';
+import {
+  applyPreferences,
+  createFullscreenController,
+  normalizePreferences,
+  readPreferences,
+  writePreferences,
+} from './preferences.js';
 
 const editor = document.querySelector('#script');
 const fileInput = document.querySelector('#script-file');
 const format = document.querySelector('#script-format');
 const error = document.querySelector('#script-error');
+const reader = document.querySelector('.reader');
 const display = document.querySelector('.reader-display');
+const content = document.querySelector('.reader-content');
 const readerStatus = document.querySelector('.reader-status');
-const emptyMessage = display.firstElementChild;
+const preferencesStatus = document.querySelector('#preferences-status');
+const fullscreenButton = document.querySelector('#fullscreen-button');
+const emptyMessage = content.firstElementChild;
 const importScript = createScriptImporter();
+
+const controls = {
+  speed: document.querySelector('#pref-speed'),
+  fontSize: document.querySelector('#pref-size'),
+  lineHeight: document.querySelector('#pref-line-height'),
+  width: document.querySelector('#pref-width'),
+  theme: document.querySelector('#pref-theme'),
+  mirrored: document.querySelector('#pref-mirror'),
+};
+
+const outputs = {
+  speed: document.querySelector('#pref-speed-value'),
+  fontSize: document.querySelector('#pref-size-value'),
+  lineHeight: document.querySelector('#pref-line-height-value'),
+  width: document.querySelector('#pref-width-value'),
+};
+
+function getStorage() {
+  try {
+    return window.localStorage;
+  } catch {
+    return null;
+  }
+}
+
+const storage = getStorage();
+const stored = readPreferences(storage);
+let preferences = stored.preferences;
 
 function updateReader(text = editor.value) {
   const hasScript = Boolean(text.trim());
   readerStatus.textContent = hasScript ? 'Guion listo' : 'Sin guion';
   display.classList.toggle('reader-display-empty', !hasScript);
   display.classList.toggle('reader-display-text', hasScript && format.value === 'text');
-  display.replaceChildren(hasScript ? renderScript(document, text, format.value) : emptyMessage);
+  content.replaceChildren(hasScript ? renderScript(document, text, format.value) : emptyMessage);
   display.scrollTop = 0;
 }
+
+function syncOutputs() {
+  outputs.speed.textContent = preferences.speed + ' px/s';
+  outputs.fontSize.textContent = preferences.fontSize + ' rem';
+  outputs.lineHeight.textContent = String(preferences.lineHeight);
+  outputs.width.textContent = preferences.width + ' %';
+}
+
+function syncControls() {
+  controls.speed.value = String(preferences.speed);
+  controls.fontSize.value = String(preferences.fontSize);
+  controls.lineHeight.value = String(preferences.lineHeight);
+  controls.width.value = String(preferences.width);
+  controls.theme.value = preferences.theme;
+  controls.mirrored.checked = preferences.mirrored;
+  syncOutputs();
+}
+
+function readControls() {
+  return {
+    speed: Number(controls.speed.value),
+    fontSize: Number(controls.fontSize.value),
+    lineHeight: Number(controls.lineHeight.value),
+    width: Number(controls.width.value),
+    theme: controls.theme.value,
+    mirrored: controls.mirrored.checked,
+  };
+}
+
+function persistPreferences() {
+  const result = writePreferences(storage, preferences);
+  preferencesStatus.textContent = result.error ?? '';
+}
+
+function updateFullscreenButton(active) {
+  fullscreenButton.textContent = active
+    ? 'Salir de pantalla completa'
+    : 'Entrar en pantalla completa';
+  fullscreenButton.setAttribute('aria-pressed', String(active));
+}
+
+const fullscreen = createFullscreenController({
+  document,
+  element: reader,
+  onChange(active) {
+    updateFullscreenButton(active);
+    preferences = normalizePreferences({ ...preferences, fullscreen: active });
+    persistPreferences();
+  },
+});
+
+applyPreferences(reader, preferences);
+syncControls();
+updateFullscreenButton(fullscreen.isActive());
+
+if (!fullscreen.supported) {
+  fullscreenButton.disabled = true;
+  fullscreenButton.title = 'La pantalla completa no está disponible en este navegador.';
+}
+
+if (stored.error) preferencesStatus.textContent = stored.error;
+
+for (const control of Object.values(controls)) {
+  control.addEventListener('input', () => {
+    preferences = normalizePreferences({ ...preferences, ...readControls() });
+    applyPreferences(reader, preferences);
+    syncOutputs();
+    persistPreferences();
+  });
+}
+
+fullscreenButton.addEventListener('click', async () => {
+  const result = await fullscreen.toggle();
+  if (result.error) preferencesStatus.textContent = result.error;
+});
 
 editor.addEventListener('input', () => updateReader());
 format.addEventListener('change', () => updateReader());
