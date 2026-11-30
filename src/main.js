@@ -8,6 +8,10 @@ import {
   writePreferences,
 } from './preferences.js';
 import { READER_STATES, createReaderController } from './reader.js';
+import { createDeviceAdapter } from './devices.js';
+import { createCaptureController } from './capture.js';
+import { createDownloadController } from './download.js';
+import { createRecordingSession } from './session.js';
 
 const editor = document.querySelector('#script');
 const fileInput = document.querySelector('#script-file');
@@ -21,6 +25,11 @@ const preferencesStatus = document.querySelector('#preferences-status');
 const fullscreenButton = document.querySelector('#fullscreen-button');
 const toggleButton = document.querySelector('#reader-toggle');
 const restartButton = document.querySelector('#reader-restart');
+const captureButton = document.querySelector('#capture-toggle');
+const captureStatus = document.querySelector('#capture-status');
+const captureTimer = document.querySelector('#capture-timer');
+const captureDownload = document.querySelector('#capture-download');
+const capturePreview = document.querySelector('#capture-preview');
 const emptyMessage = content.firstElementChild;
 const importScript = createScriptImporter();
 
@@ -59,6 +68,7 @@ function getStorage() {
 const storage = getStorage();
 const stored = readPreferences(storage);
 let preferences = stored.preferences;
+let captureSession = null;
 
 function updateReader(text = editor.value) {
   const hasScript = Boolean(text.trim());
@@ -68,6 +78,7 @@ function updateReader(text = editor.value) {
   content.replaceChildren(hasScript ? renderScript(document, text, format.value) : emptyMessage);
   display.scrollTop = 0;
   reading.setAvailable(hasScript);
+  captureSession?.refresh();
 }
 
 function syncOutputs() {
@@ -142,6 +153,57 @@ const reading = createReaderController({
   onChange: updateReaderControls,
 });
 
+const download = createDownloadController();
+const capture = createCaptureController({
+  deviceAdapter: createDeviceAdapter(),
+  download,
+  onChange(snapshot) {
+    captureSession?.handleCaptureChange(snapshot);
+  },
+});
+
+captureSession = createRecordingSession({
+  capture,
+  reader: reading,
+  hasScript: () => Boolean(editor.value.trim()),
+  onChange: updateCaptureUI,
+});
+
+function updateCaptureUI(snapshot) {
+  const phase = snapshot.phase;
+  const active =
+    phase === 'requesting' || phase === 'recording' || phase === 'finishing';
+
+  captureButton.textContent = snapshot.canStop ? 'Detener grabación' : 'Grabar';
+  captureButton.disabled = !(snapshot.canStart || snapshot.canStop);
+  captureButton.dataset.capturePhase = phase;
+  captureStatus.textContent = snapshot.message;
+  captureTimer.textContent = snapshot.duration;
+  captureTimer.dataset.recording = String(snapshot.recording);
+
+  const take = snapshot.take;
+  if (take && take.url) {
+    captureDownload.hidden = false;
+    captureDownload.href = take.url;
+    captureDownload.download = take.filename;
+    if (capturePreview.getAttribute('src') !== take.url) {
+      capturePreview.src = take.url;
+    }
+    capturePreview.hidden = false;
+  } else {
+    captureDownload.hidden = true;
+    captureDownload.removeAttribute('href');
+    captureDownload.removeAttribute('download');
+    if (!capturePreview.paused) capturePreview.pause();
+    capturePreview.hidden = true;
+    capturePreview.removeAttribute('src');
+  }
+
+  editor.disabled = active;
+  fileInput.disabled = active;
+  format.disabled = active;
+}
+
 function updateReaderControls() {
   const state = reading.getState();
   toggleButton.textContent = TOGGLE_LABELS[state] ?? 'Iniciar lectura';
@@ -174,6 +236,23 @@ fullscreenButton.addEventListener('click', async () => {
 toggleButton.addEventListener('click', () => reading.toggle());
 restartButton.addEventListener('click', () => reading.reset());
 
+captureButton.addEventListener('click', async () => {
+  const phase = captureSession.getSnapshot().phase;
+  const result =
+    phase === 'recording' ? await captureSession.stop() : await captureSession.start();
+  if (result && !result.ok && result.error) {
+    captureStatus.textContent = result.error;
+  }
+});
+
+window.addEventListener('pagehide', () => {
+  captureSession.handlePageHide();
+});
+
+window.addEventListener('pageshow', () => {
+  captureSession.handlePageShow();
+});
+
 editor.addEventListener('input', () => updateReader());
 format.addEventListener('change', () => updateReader());
 
@@ -198,3 +277,4 @@ fileInput.addEventListener('change', async () => {
 
 updateReader();
 updateReaderControls();
+updateCaptureUI(captureSession.getSnapshot());

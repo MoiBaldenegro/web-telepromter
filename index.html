@@ -78,9 +78,18 @@
         <div class="reader-controls">
           <button id="reader-toggle" type="button" disabled>Iniciar lectura</button>
           <button id="reader-restart" type="button" disabled>Volver al inicio</button>
-          <button type="button" disabled>Grabar</button>
+          <button id="capture-toggle" type="button" disabled>Grabar</button>
+          <a id="capture-download" class="capture-download" download hidden>Descargar toma</a>
           <button id="fullscreen-button" type="button" aria-pressed="false">Entrar en pantalla completa</button>
         </div>
+
+        <div class="capture-panel" aria-labelledby="capture-label">
+          <h3 id="capture-label">Grabación</h3>
+          <p id="capture-status" class="capture-status" role="status">Listo para grabar.</p>
+          <p id="capture-timer" class="capture-timer" role="timer" aria-live="off">00:00</p>
+          <video id="capture-preview" class="capture-preview" controls playsinline hidden></video>
+        </div>
+
         <p id="preferences-status" role="status"></p>
       </section>
     </main>
