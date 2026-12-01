@@ -21,6 +21,8 @@ test('el workflow de despliegue publica dist/ en GitHub Pages', async () => {
   assert.match(workflow, /run:\s*npm ci\b/, 'debe instalar con npm ci');
   assert.match(workflow, /run:\s*npm test\b/, 'debe correr npm test');
   assert.match(workflow, /run:\s*npm run build\b/, 'debe compilar con npm run build');
+  assert.match(workflow, /VITE_SUPABASE_URL: \$\{\{ vars\.VITE_SUPABASE_URL \}\}/);
+  assert.match(workflow, /VITE_SUPABASE_PUBLISHABLE_KEY: \$\{\{ vars\.VITE_SUPABASE_PUBLISHABLE_KEY \}\}/);
 
   assert.match(workflow, /uses:\s*actions\/configure-pages@v\d+/, 'debe configurar GitHub Pages');
   assert.match(workflow, /uses:\s*actions\/upload-pages-artifact@v\d+/, 'debe subir el artefacto de Pages');

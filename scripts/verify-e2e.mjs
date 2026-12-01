@@ -1,13 +1,14 @@
 import assert from 'node:assert/strict';
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, mkdtemp, readFile, rm } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright-core';
 import { build, preview } from 'vite';
+import { libraryFixture, verifyScriptLibrary } from './verify-script-library.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const fixtures = resolve(root, 'test/fixtures');
+const scratch = resolve(root, '.factory/outbox');
 const storageKey = 'web-teleprompter:preferences:v1';
 const watchdogMs = 300_000;
 const channels = ['chrome', 'msedge'];
@@ -37,7 +38,7 @@ async function cleanup() {
     }
     server = undefined;
   }
-  if (tempDir) {
+  if (tempDir && dirname(resolve(tempDir)) === scratch) {
     try {
       await rm(tempDir, { recursive: true, force: true });
     } catch {
@@ -198,7 +199,9 @@ async function verifyWorkspace(page, base) {
     await page.locator('#script').clear();
 
     await page.setViewportSize({ width: 1280, height: 800 });
-    await page.locator('#script').focus();
+    const signIn = page.getByRole('button', { name: 'Iniciar sesión' });
+    await signIn.waitFor();
+    await signIn.focus();
     await page.keyboard.press('Tab');
     const focused = await page.locator('#fullscreen-button').evaluate((button) => ({
       active: button === document.activeElement,
@@ -810,16 +813,24 @@ async function runB10(page, base) {
 }
 
 try {
-  await build({ root, logLevel: 'silent' });
+  await mkdir(scratch, { recursive: true });
+  tempDir = await mkdtemp(resolve(scratch, 'verify-e2e-'));
+  const outDir = resolve(tempDir, 'dist');
+  await build({
+    root,
+    logLevel: 'silent',
+    build: { outDir },
+    define: { __SCRIPT_LIBRARY_CONFIG__: JSON.stringify(libraryFixture) },
+  });
   server = await preview({
     root,
     logLevel: 'silent',
+    build: { outDir },
     preview: { host: 'localhost', port: 0, strictPort: true },
   });
   const base = 'http://localhost:' + server.httpServer.address().port;
   results.base = base;
 
-  tempDir = await mkdtemp(resolve(tmpdir(), 'web-telepromter-e2e-'));
 
   for (const channel of channels) {
     const entry = { version: null };
@@ -844,7 +855,9 @@ try {
       entry.B11 = await runB11(page, base);
       entry.B12 = await runB12(page, base);
       entry.V3V4 = await runV3V4(page, base);
-      console.log(`${channel} ${entry.version} · V1–V4 y B10–B12 aprobados`);
+      await verifyScriptLibrary(page, base);
+      entry.library = 'guarda, reintenta, reabre, actualiza y filtra los guiones';
+      console.log(`${channel} ${entry.version} · V1–V4, B10–B12 y biblioteca aprobados`);
     } finally {
       await browserContext.close();
       browserContext = undefined;

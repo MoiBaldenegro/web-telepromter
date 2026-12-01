@@ -14,10 +14,12 @@
     "verify:e2e": "node scripts/verify-e2e.mjs"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "0.6.1",
     "playwright-core": "1.65.1",
     "vite": "8.4.0"
   },
   "dependencies": {
+    "@supabase/supabase-js": "2.120.0",
     "markdown-it": "15.0.3"
   }
 }

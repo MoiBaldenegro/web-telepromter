@@ -4,6 +4,17 @@
 
 Aplicación web estática en español para leer un guion mientras se graba una toma con la cámara y el micrófono. Incluye importación de `.txt` y `.md`, ajustes de lectura, control de avance, grabación con `MediaRecorder` y descarga local del video.
 
+## Biblioteca de guiones
+
+Con Supabase configurado, inicia sesión en **Guiones guardados**, escribe o importa un guion, añade un título y pulsa **Guardar guion**. El guion queda **Pendiente**. Puedes abrirlo desde la lista, guardar cambios en el mismo guion y marcarlo como **Grabado** cuando termines. El filtro muestra todos los guiones, los pendientes o los grabados. Las tomas de video se descargan al equipo.
+
+Para activar la biblioteca:
+
+1. En un proyecto de Supabase aplica `supabase/migrations/20261201000000_create_scripts.sql` desde su editor SQL. La migración limita el acceso a los guiones de la cuenta autenticada.
+2. Habilita el acceso por correo y contraseña en Supabase Auth y crea un usuario confirmado. [Inicio de sesión con contraseña](https://supabase.com/docs/reference/javascript/auth-signinwithpassword)
+3. En el archivo `.env` de la raíz, añade `VITE_SUPABASE_URL` con la URL HTTPS del proyecto y `VITE_SUPABASE_PUBLISHABLE_KEY` con su clave `sb_publishable_…`. Reinicia Vite o vuelve a compilar después de cambiar los valores. Ambas variables son públicas en el sitio compilado. [Claves de API de Supabase](https://supabase.com/docs/guides/getting-started/api-keys)
+4. Para GitHub Pages, configura ambas variables del mismo nombre en **Settings → Secrets and variables → Actions → Variables**, y ejecuta el workflow de despliegue.
+
 ## Requisitos
 
 - Node.js 22.12.0 o posterior y el npm incluido con Node.js.
@@ -18,7 +29,7 @@ Aplicación web estática en español para leer un guion mientras se graba una t
 | `npm run dev` | Sirve la aplicación en desarrollo. |
 | `npm run build` | Genera la distribución estática en `dist/`. |
 | `npm run preview` | Sirve la distribución localmente después de compilarla (por omisión en `http://localhost:4173`). |
-| `npm run verify:e2e` | Compila, sirve `dist/` y ejecuta V1–V4 con medios simulados en Chrome y Edge; termina con código distinto de cero si algo falla. |
+| `npm run verify:e2e` | Sirve una compilación temporal y ejecuta V1–V4 con medios simulados y el flujo de la biblioteca con respuestas de prueba en Chrome y Edge. |
 
 Para revisar la pantalla, abre en Chrome o Edge la dirección de `localhost` que imprime Vite. Debes ver el título «Teleprompter web», el área «Guion» y el «Visor de lectura» sin errores en la consola. Pulsa Ctrl+C en la terminal para detener el servidor.
 
@@ -26,7 +37,7 @@ Para revisar la pantalla, abre en Chrome o Edge la dirección de `localhost` que
 
 Los comandos `npm ci`, `npm test`, `npm run build` y `npm run preview` permiten repetir la instalación, las pruebas y la revisión de la distribución. Los resultados de la validación en Chrome y Edge de escritorio en Windows, el entorno y el procedimiento V1–V4 están en [docs/verification.md](docs/verification.md).
 
-`npm run verify:e2e` repite la parte automatizada (V1–V4 con medios simulados de Chromium) sobre la distribución compilada en Chrome y Edge, sin cámara ni micrófono reales. El script versionado vive en `scripts/verify-e2e.mjs` y siempre cierra el servidor de `vite preview` y los perfiles temporales al terminar. Requiere tener Chrome y Edge instalados. La validación con cámara y micrófono reales, incluida una toma de cinco minutos, requiere una persona y está descrita en ese documento.
+`npm run verify:e2e` ejecuta V1–V4 con medios simulados de Chromium y verifica el guardado, la reapertura y los filtros con respuestas de prueba de Supabase. El script versionado vive en `scripts/verify-e2e.mjs` y siempre cierra el servidor de `vite preview` y los perfiles temporales al terminar. Requiere tener Chrome y Edge instalados. La validación con cámara y micrófono reales, incluida una toma de cinco minutos, requiere una persona y está descrita en ese documento.
 
 ## Despliegue estático por HTTPS
 

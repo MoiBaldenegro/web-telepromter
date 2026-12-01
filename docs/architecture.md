@@ -1,6 +1,6 @@
 # Arquitectura del teleprompter web
 
-El alcance del MVP se define en [Visión del producto](vision.md). La aplicación se ejecuta en una página estática en español, con Chrome y Edge de escritorio en Windows como navegadores de referencia. El guion y la última toma están en memoria durante la sesión. Solo las preferencias de lectura se guardan en el navegador. La descarga escribe una copia local de la toma y el video contiene únicamente la cámara y el micrófono.
+El alcance del MVP se define en [Visión del producto](vision.md). La aplicación se ejecuta en una página estática en español, con Chrome y Edge de escritorio en Windows como navegadores de referencia. El editor y la última toma están en memoria durante la sesión. Las preferencias de lectura se guardan en el navegador. La biblioteca permite guardar el guion en Supabase de forma explícita. La descarga escribe una copia local de la toma y el video contiene únicamente la cámara y el micrófono.
 
 ## Stack y estructura
 
@@ -10,6 +10,7 @@ HTML semántico, CSS y JavaScript en módulos ES. Vite 8.4.0 sirve el sitio y co
 | --- | --- |
 | `index.html`, `src/main.js`, `src/styles.css` | Pantalla en español, conexión de controles y presentación de los estados de lectura y grabación. |
 | `src/script.js` | Valida y decodifica archivos. Construye los nodos de lectura a partir de texto plano o Markdown. |
+| `src/script-library.js`, `src/script-library-ui.js`, `supabase/migrations/` | Guardado, reapertura y seguimiento de guiones con Supabase Auth y permisos por fila. |
 | `src/preferences.js` | Valida, aplica y guarda ajustes de lectura. Gestiona la pantalla completa. |
 | `src/reader.js` | Mantiene la posición y el estado del lector. Gestiona animación, teclado y desplazamiento. |
 | `src/devices.js` | Comprueba las APIs y el origen, adquiere cámara y micrófono y libera sus pistas. |

@@ -30,6 +30,7 @@
 
 .workspace-header h1,
 .editor h2,
+.script-library h3,
 .reader-header h2,
 .reader h3,
 .reader p {
@@ -42,6 +43,7 @@
 }
 
 .editor h2,
+.script-library h3,
 .reader-header h2 {
   font-size: 1rem;
   letter-spacing: 0.08em;
@@ -64,6 +66,42 @@
 .editor-tools {
   display: grid;
   gap: var(--gap-card);
+}
+
+.script-library,
+.script-library form:not([hidden]),
+#library-content:not([hidden]),
+.library-list {
+  display: grid;
+  gap: calc(var(--gap-card) / 2);
+}
+
+.script-library p,
+.library-list {
+  margin: 0;
+}
+
+.library-list {
+  padding: 0;
+  list-style: none;
+}
+
+.library-list li {
+  display: grid;
+  gap: calc(var(--gap-card) / 2);
+  padding-block: calc(var(--gap-card) / 2);
+  border-block-start: 1px solid var(--color-border-strong);
+  overflow-wrap: anywhere;
+}
+
+.library-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--gap-card) / 2);
+}
+
+#library-message:empty {
+  position: absolute;
 }
 
 .editor .mx-input,

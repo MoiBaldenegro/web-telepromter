@@ -77,6 +77,7 @@ const storage = getStorage();
 const stored = readPreferences(storage);
 let preferences = stored.preferences;
 let captureSession = null;
+let library = null;
 
 function updateReader(text = editor.value) {
   const hasScript = Boolean(text.trim());
@@ -86,6 +87,7 @@ function updateReader(text = editor.value) {
   display.scrollTop = 0;
   reading.setAvailable(hasScript);
   captureSession?.refresh();
+  library?.editorChanged();
 }
 
 function syncOutputs() {
@@ -210,6 +212,7 @@ function updateCaptureUI(snapshot) {
   editor.disabled = active;
   fileInput.disabled = active;
   format.disabled = active;
+  library?.updateControls();
 }
 
 function updateReaderControls() {
@@ -250,7 +253,10 @@ window.addEventListener('resize', () => reading.refreshLayout());
 
 captureButton.addEventListener('click', async () => {
   const { canStart, canStop } = captureSession.getSnapshot();
-  if (canStart) importScript.invalidate();
+  if (canStart) {
+    importScript.invalidate();
+    library?.editorChanged();
+  }
   const result = canStop ? await captureSession.stop() : await captureSession.start();
   if (result && !result.ok && result.error) {
     captureStatus.textContent = result.error;
@@ -292,3 +298,23 @@ fileInput.addEventListener('change', async () => {
 updateReader();
 updateReaderControls();
 updateCaptureUI(captureSession.getSnapshot());
+
+if (__SCRIPT_LIBRARY_CONFIG__) {
+  const message = document.querySelector('#library-message');
+  message.textContent = 'Cargando biblioteca…';
+  import('./script-library-ui.js').then(({ mountScriptLibrary }) => {
+    library = mountScriptLibrary({
+      config: __SCRIPT_LIBRARY_CONFIG__,
+      readEditor: () => ({ body: editor.value, format: format.value }),
+      writeEditor({ body, format: scriptFormat }) {
+        importScript.invalidate();
+        editor.value = body;
+        format.value = scriptFormat;
+        updateReader();
+      },
+      isRecording: () => editor.disabled,
+    });
+  }).catch(() => {
+    message.textContent = 'No se pudo cargar la biblioteca. Recarga la página para reintentar.';
+  });
+}
