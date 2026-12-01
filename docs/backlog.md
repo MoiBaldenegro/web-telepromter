@@ -102,15 +102,13 @@ Ejecutar cada caso por separado en Chrome y Edge de escritorio con un perfil de 
 
 ## Estado de implementación y lo que falta
 
-Revisado por el issue #11 (planificación) el 2026-11-30 y continuado el 2026-12-01 tras la confirmación humana («Adelante, continúa»).
+Revisado por el issue #11 (planificación) y actualizado por el issue #17 (planificación) el 2026-12-01.
 
-- `B01`–`B08`: **completadas**. Los módulos `src/script.js`, `preferences.js`, `reader.js`, `devices.js`, `capture.js`, `download.js`, `session.js` y su integración en `src/main.js` cubren el alcance de [la visión](vision.md). `npm test` (85/85) y `npm run build` terminan correctamente (re-verificado el 2026-12-01). V1–V4 pasan de forma automatizada con medios simulados en Chrome y Edge (ver [verification.md](verification.md)).
-- **Bloqueante para cerrar el MVP (requiere una persona):** completar la validación con cámara y micrófono reales en Chrome y Edge de escritorio en Windows: la toma de cinco minutos de V3 (grabar, detener, descargar y reproducir con imagen y sonido) y V4 con bloqueo real de permisos. Registrar el resultado en la tabla de [verification.md](verification.md). Es el único paso que no puede ejecutar un agente.
+- `B01`–`B08`: **completadas**. Los módulos `src/script.js`, `preferences.js`, `reader.js`, `devices.js`, `capture.js`, `download.js`, `session.js` y su integración en `src/main.js` cubren el alcance de [la visión](vision.md).
+- **Automatización:** `npm test` pasa **90/90** y `npm run build` genera `dist/` correctamente (re-verificado el 2026-12-01). `npm run verify:e2e` compila, sirve `dist/` y ejecuta V1–V4 con medios simulados en Chrome y Edge. La CI de GitHub Actions (`.github/workflows/ci.yml`) ejecuta `npm ci`, `npm test`, `npm run build` y `npm run verify:e2e` en `windows-latest` con Node 22.x.
+- **README:** explica requisitos, instalación (`npm ci`), ejecución (`npm run dev`/`npm run preview`), pruebas (`npm test`), verificación e2e (`npm run verify:e2e`) y despliegue estático por HTTPS.
+- **Bloqueante para cerrar el MVP (requiere una persona):** completar la validación con cámara y micrófono reales en Chrome y Edge de escritorio en Windows: la toma de cinco minutos de V3 (grabar, detener, descargar y reproducir con imagen y sonido) y V4 con bloqueo real de permisos. Registrar el resultado en [verification.md](verification.md). Es el único paso que no puede ejecutar un agente.
 
-### Trabajo siguiente (issues de construcción)
+### Trabajo siguiente
 
-El 2026-12-01 se corrigió la introducción desactualizada de `README.md` (ya describe la aplicación completa, no «el esqueleto inicial»). Los pendientes no bloqueantes restantes se proponen como issues de construcción con referencia a este issue #11:
-
-1. `p1` · `chore` · Hacer reproducible la verificación de extremo a extremo dentro del repositorio: hoy el script Playwright vive en `.factory/outbox/` (ignorado por git). Añadir `npm run verify:e2e` versionado que compile, levante `vite preview`, ejecute V1–V4 con medios simulados en Chrome y Edge y falle con código distinto de cero si algo no cumple.
-2. `p2` · `chore` · Añadir CI (GitHub Actions) que ejecute `npm ci`, `npm test` y `npm run build` en cada push y pull request.
-3. `p3` · `docs` · Documentar el despliegue estático por HTTPS de `dist/`, recordando que `getUserMedia` y `MediaRecorder` solo funcionan en origen seguro.
+No queda trabajo de construcción para el MVP: el alcance está completo y los pendientes no bloqueantes que se propusieron en el issue #11 ya se entregaron (e2e versionado #12, CI #13, documentación de despliegue HTTPS #14, corrección de fixtures CRLF #15 y estabilización de la aserción de imagen del e2e #16). El único paso pendiente es la validación manual con dispositivos reales descrita arriba, que requiere una persona. Por eso el MVP todavía **no** se marca como validado (`productionReady=false`).
