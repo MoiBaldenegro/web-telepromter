@@ -246,6 +246,7 @@ fullscreenButton.addEventListener('click', async () => {
 
 toggleButton.addEventListener('click', () => reading.toggle());
 restartButton.addEventListener('click', () => reading.reset());
+window.addEventListener('resize', () => reading.refreshLayout());
 
 captureButton.addEventListener('click', async () => {
   const { canStart, canStop } = captureSession.getSnapshot();
