@@ -60,13 +60,14 @@ export async function verifyScriptLibrary(page, base) {
     await page.locator('#library-password').fill('contraseña de prueba');
     await page.getByRole('button', { name: 'Iniciar sesión' }).click();
     const empty = page.getByText('No hay guiones con estos filtros.');
-    await page.getByText('Todavía no hay guiones guardados.').waitFor();
+    await empty.waitFor();
 
     const title = 'Guion de prueba';
     const initial = 'Primera línea\nSegunda línea';
     const editor = page.locator('#script');
     const list = page.locator('#library-list');
     const filter = page.locator('#library-filter');
+    assert.equal(await filter.inputValue(), 'pending');
     const type = page.getByLabel('Tipo de video', { exact: true });
     const typeFilter = page.locator('#library-type-filter');
     await editor.fill(initial);
@@ -81,7 +82,6 @@ export async function verifyScriptLibrary(page, base) {
     await list.getByText('Corto', { exact: true }).waitFor();
     await page.reload();
     await list.getByText(title).waitFor();
-    await filter.selectOption('pending');
     await list.getByRole('button', { name: `Abrir ${title}` }).click();
     await page.getByText('Guion abierto en el editor.').waitFor();
     assert.equal(await editor.inputValue(), initial);
@@ -137,6 +137,16 @@ export async function verifyScriptLibrary(page, base) {
       if (width === 360) assert.ok(second.y >= first.y + first.height);
       else assert.equal(second.y, first.y);
     }
+    await list.getByRole('button', { name: 'Marcar como grabado: Segundo guion' }).click();
+    await page.getByText('Estado actualizado.').waitFor();
+    assert.equal(await list.getByText('Segundo guion', { exact: true }).count(), 0);
+    await filter.selectOption('');
+    await list.getByText('Segundo guion', { exact: true }).waitFor();
+    await list.getByText(title, { exact: true }).waitFor();
+    await page.reload();
+    await list.getByText(title, { exact: true }).waitFor();
+    assert.equal(await filter.inputValue(), 'pending');
+    assert.equal(await list.getByText('Segundo guion', { exact: true }).count(), 0);
     await page.getByRole('button', { name: 'Cerrar sesión' }).click();
     await page.getByRole('button', { name: 'Iniciar sesión' }).waitFor();
     assert.equal(await type.isVisible(), false);

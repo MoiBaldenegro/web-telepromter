@@ -234,7 +234,7 @@ export function mountScriptLibrary({ config, readEditor, writeEditor, isRecordin
     busy = false;
     draftId = saved = null;
     page = 0;
-    filter.value = '';
+    filter.value = SCRIPT_STATUS.PENDING;
     typeFilter.value = '';
     draftMessage.textContent = '';
     list.replaceChildren();
