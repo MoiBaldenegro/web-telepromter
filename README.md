@@ -1,5 +1,7 @@
 # Teleprompter web
 
+[![CI](https://github.com/MoiBaldenegro/web-telepromter/actions/workflows/ci.yml/badge.svg)](https://github.com/MoiBaldenegro/web-telepromter/actions/workflows/ci.yml)
+
 Aplicación web estática en español para leer un guion mientras se graba una toma con la cámara y el micrófono. Incluye importación de `.txt` y `.md`, ajustes de lectura, control de avance, grabación con `MediaRecorder` y descarga local del video.
 
 ## Requisitos
