@@ -338,14 +338,32 @@ async function readMedia(page, href) {
     const response = await fetch(url);
     const blob = await response.blob();
     const video = document.createElement('video');
-    video.preload = 'metadata';
+    video.muted = true;
+    video.playsInline = true;
+    video.preload = 'auto';
     video.src = URL.createObjectURL(blob);
-    await new Promise((done) => {
-      const finish = () => done();
-      video.addEventListener('loadedmetadata', finish, { once: true });
-      video.addEventListener('error', finish, { once: true });
-      setTimeout(finish, 5000);
-    });
+
+    const waitForEvent = (events, timeoutMs) =>
+      new Promise((done) => {
+        const finish = () => {
+          clearTimeout(timer);
+          for (const event of events) video.removeEventListener(event, finish);
+          done();
+        };
+        for (const event of events) video.addEventListener(event, finish, { once: true });
+        const timer = setTimeout(finish, timeoutMs);
+      });
+
+    const waitForDimensions = async (timeoutMs) => {
+      const deadline = Date.now() + timeoutMs;
+      while (Date.now() < deadline) {
+        if (video.videoWidth > 0 && video.videoHeight > 0) return true;
+        await new Promise((resolve) => setTimeout(resolve, 50));
+      }
+      return video.videoWidth > 0 && video.videoHeight > 0;
+    };
+
+    await waitForEvent(['loadedmetadata', 'error'], 5000);
     if (!Number.isFinite(video.duration) || video.duration === 0) {
       await new Promise((done) => {
         const finish = () => done();
@@ -361,6 +379,17 @@ async function readMedia(page, href) {
         }
       });
     }
+    if (video.videoWidth === 0 || video.videoHeight === 0) {
+      await waitForEvent(['loadeddata', 'canplay', 'resize'], 3000);
+      try {
+        video.currentTime = 0.01;
+      } catch {
+        /* el medio puede no admitir búsqueda */
+      }
+      await waitForEvent(['seeked', 'loadeddata', 'resize'], 3000);
+    }
+    await waitForDimensions(8000);
+
     const out = {
       mime: blob.type,
       size: blob.size,
@@ -418,10 +447,22 @@ async function runV3V4(page, base) {
   const filename = await page.locator('#capture-download').getAttribute('download');
   assert.ok(href && href.startsWith('blob:'));
   assert.match(filename, /\.(webm|mp4)$/);
-  const media = await readMedia(page, href);
+  let media = await readMedia(page, href);
+  for (let attempt = 1; attempt <= 3 && !(media.width > 0 && media.height > 0); attempt += 1) {
+    await page.waitForTimeout(250);
+    media = await readMedia(page, href);
+  }
   assert.ok(media.size > 0, 'la toma no está vacía');
   assert.ok(media.width > 0 && media.height > 0, 'la toma contiene imagen');
   assert.ok(/webm|mp4/.test(media.mime), 'MIME de video: ' + media.mime);
+  await page.waitForFunction(
+    () => {
+      const video = document.querySelector('#capture-preview');
+      return Boolean(video && video.videoWidth > 0 && video.videoHeight > 0);
+    },
+    undefined,
+    { timeout: 10_000 },
+  );
   const previewVideo = await page.locator('#capture-preview').evaluate((video) => ({
     width: video.videoWidth,
     height: video.videoHeight,

@@ -32,3 +32,19 @@ test('verify:e2e está versionado, con Playwright fijado y documentado', async (
   const readme = await readFile(resolve(root, 'README.md'), 'utf8');
   assert.match(readme, /npm run verify:e2e/);
 });
+
+test('verify:e2e espera y reintenta la imagen de la toma antes de fallar', async () => {
+  const script = await readFile(resolve(root, 'scripts/verify-e2e.mjs'), 'utf8');
+  assert.match(script, /waitForDimensions/, 'debe esperar a que el video decodifique dimensiones');
+  assert.match(script, /loadeddata/, 'debe esperar el primer cuadro decodificado');
+  assert.match(
+    script,
+    /for \(let attempt = 1; attempt <= 3/,
+    'debe reintentar la lectura del blob antes de fallar',
+  );
+  assert.match(
+    script,
+    /media\.width > 0 && media\.height > 0/,
+    'la comprobación de imagen no debe saltarse',
+  );
+});
