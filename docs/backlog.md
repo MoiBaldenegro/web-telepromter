@@ -1,35 +1,31 @@
 # Backlog del MVP
 
-## Trabajo pendiente (issue #21)
+## Trabajo pendiente (issue #24)
 
-### B10 · Evitar que una importación pendiente cambie el guion de una toma
+### B12 · Habilitar Reanudar al reducir la ventana después del fin del guion
 
-`p1` · `bug` · Constructor.
+`p2` · `bug` · Constructor · Originado en #24.
 
-- En Chrome y Edge, con un guion listo, seleccionar un TXT y retrasar `File.arrayBuffer()`. Pulsar Grabar y resolver la lectura del archivo cuando el estado sea Grabando. El texto importado reemplaza el guion aunque el editor esté deshabilitado y el lector vuelve al inicio.
-- Invalidar las importaciones en curso al pulsar Grabar. Su éxito o error tardío debe dejar intactos el guion, el formato, la posición y el mensaje de importación vigentes. Cubrir resoluciones mientras se solicitan permisos y durante la toma, y comprobar que el resultado invalidado tampoco se aplica después de finalizar. Una selección nueva después de la toma se importa normalmente. Añadir cobertura de regresión y ejecutar `npm test` y `npm run verify:e2e`.
+- Reproducción en Chrome y Edge de escritorio. Con el visor a 1280 × 900 y los ajustes predeterminados, pegar nueve líneas iguales de texto plano («Un guion corto para probar la lectura.»), iniciar y esperar a Fin del guion. Reducir la altura de la ventana a 780 px sin cambiar el ancho ni los ajustes. El desplazamiento se queda en 112 px, el límite crece a 165 px y el botón sigue deshabilitado.
+- Al quedar recorrido después del cambio de tamaño, conservar la posición visible, pasar a Lectura pausada y habilitar Reanudar lectura antes de cualquier desplazamiento manual. Reanudar con el botón o con Espacio desde el visor y volver a Fin del guion al alcanzar el nuevo fondo. Si el visor sigue al fondo después del cambio de tamaño, conservar Fin del guion. Agregar una regresión e2e en Chrome y Edge y comprobar `npm test` y `npm run verify:e2e`, incluidos los ajustes de B11.
 
-### B11 · Habilitar Reanudar si un ajuste extiende un guion finalizado
-
-`p2` · `bug` · Constructor.
-
-- En Chrome y Edge con ventana de 1280 × 900, cargar seis líneas cortas en modo texto plano. Iniciar a tamaño predeterminado, esperar el estado Finalizado y subir el tamaño a 5 rem. El visor tiene texto por recorrer, sigue en estado Finalizado y el control de lectura sigue deshabilitado.
-- Si un ajuste deja texto por recorrer después de finalizar, habilitar Reanudar en la posición visible y esperar una acción para continuar. El botón y Espacio reanudan desde esa posición y el lector vuelve a Finalizado al llegar al nuevo fondo. Si la posición sigue al fondo tras el ajuste, conservar Finalizado. Añadir cobertura de regresión y ejecutar `npm test` y `npm run verify:e2e`.
-
-### Checklist production-ready (issue #21, 2026-12-01)
+### Checklist production-ready (issue #24, 2026-12-01)
 
 | Condición | Estado |
 | --- | --- |
-| Alcance del MVP | Flujo principal implementado. B10 afecta la estabilidad del guion durante una toma. B11 afecta la reanudación de la lectura tras cambiar un ajuste. |
-| Pruebas | `npm test` 93/93 y `npm run build` correctos. `npm run verify:e2e` pasó V1–V4 con medios simulados y las comprobaciones MXVI en Chrome 158.0.8127.37 y Edge 158.0.4370.45. |
+| Alcance del MVP | Importación y edición del guion, preferencias, control de lectura, grabación, descarga y recuperación implementados. V3 de cinco minutos y V4 con dispositivos físicos siguen pendientes de evidencia. |
+| Pruebas | `npm test` 96/96 y `npm run build` correctos. `npm run verify:e2e` pasó V1–V4 con medios simulados, las comprobaciones MXVI y las regresiones B10 y B11 en Chrome 158.0.8127.37 y Edge 158.0.4370.45. |
 | README | Incluye instalación, ejecución y pruebas. |
-| Bugs conocidos e issues p0 | B10 y B11 confirmados en ambos navegadores. La lista de issues abiertos suministrada está vacía fuera del #21. |
+| Bugs conocidos e issues p0 | B12 reproducido en Chrome y Edge. El backlog recibido para #24 estaba vacío y no incluía issues p0. |
 
-`productionReady=false` por B10 y B11. La toma de cinco minutos con cámara y micrófono físicos y la validación manual V4 siguen pendientes de evidencia. [Visión del producto](vision.md) · [Procedimiento manual](verification.md#validación-manual-pendiente-requiere-una-persona)
+`productionReady=false` por B12. El procedimiento manual existente cubre la verificación con dispositivos físicos. [Visión del producto](vision.md) · [Procedimiento manual](verification.md#validación-manual-pendiente-requiere-una-persona)
 
 ## Historial de implementación
 
 B01–B09 están implementadas. El e2e versionado, la CI, la documentación HTTPS, las correcciones del e2e y la integración de MXVI también están entregados (#12–#16 y #20). B09 agregó el flujo de publicación para GitHub Pages. La configuración de Pages requiere permisos administrativos en el repositorio.
+
+- B10 (#22). Pulsar Grabar invalida importaciones pendientes. El e2e comprueba resoluciones tardías de éxito y error durante la solicitud de permisos, la toma y después de finalizar, además de una selección nueva.
+- B11 (#23). Un cambio de ajuste que amplía el recorrido desde Fin del guion habilita Reanudar lectura. Las pruebas cubren la posición, la reanudación y el regreso al estado final.
 
 ## B01 — Esqueleto estático y pruebas
 
