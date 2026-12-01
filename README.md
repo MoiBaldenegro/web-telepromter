@@ -27,3 +27,23 @@ Para revisar la pantalla, abre en Chrome o Edge la dirección de `localhost` que
 Los comandos `npm ci`, `npm test`, `npm run build` y `npm run preview` permiten repetir la instalación, las pruebas y la revisión de la distribución. Los resultados de la validación en Chrome y Edge de escritorio en Windows, el entorno y el procedimiento V1–V4 están en [docs/verification.md](docs/verification.md).
 
 `npm run verify:e2e` repite la parte automatizada (V1–V4 con medios simulados de Chromium) sobre la distribución compilada en Chrome y Edge, sin cámara ni micrófono reales. El script versionado vive en `scripts/verify-e2e.mjs` y siempre cierra el servidor de `vite preview` y los perfiles temporales al terminar. Requiere tener Chrome y Edge instalados. La validación con cámara y micrófono reales, incluida una toma de cinco minutos, requiere una persona y está descrita en ese documento.
+
+## Despliegue estático por HTTPS
+
+`npm run build` compila la aplicación con Vite y deja los archivos estáticos en `dist/` (`index.html` y la carpeta `assets/`). No hay servidor de aplicación: lo único que se publica es el contenido de `dist/`.
+
+En desarrollo, `localhost` se considera un **origen seguro**, así que `getUserMedia` y `MediaRecorder` funcionan con `npm run dev` y `npm run preview` sin certificados. En producción la aplicación **debe** servirse por **HTTPS**: los navegadores solo conceden cámara y micrófono en orígenes seguros (`https://` o `localhost`). Si publicas `dist/` por HTTP simple, la grabación fallará aunque concedas los permisos.
+
+Pasos reproducibles:
+
+1. Compila desde un clon limpio:
+
+   ```sh
+   npm ci
+   npm run build
+   ```
+
+2. Publica el contenido de `dist/` en un alojamiento estático que entregue HTTPS (por ejemplo, GitHub Pages, Netlify, Vercel, Cloudflare Pages o un servidor propio con TLS). Sube `index.html` y la carpeta `assets/`; no subas `node_modules/` ni el código fuente. Sirve el sitio desde la raíz del dominio (una página de nivel superior), que es la configuración por defecto de Vite.
+3. Abre la URL `https://` en Chrome o Edge y comprueba que la página carga y que el navegador la trata como origen seguro (`window.isSecureContext` es `true`). Pulsa Grabar y verifica que se solicitan cámara y micrófono.
+
+Para volver a comprobar la distribución antes de publicarla puedes usar `npm run preview`, que sirve `dist/` en `http://localhost:4173`; al ser `localhost`, ese origen también es seguro. Cierra el servidor con Ctrl+C al terminar.
