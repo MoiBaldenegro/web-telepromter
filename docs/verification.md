@@ -7,6 +7,7 @@ Issue #10 · B08 de [backlog.md](backlog.md). Validación de la distribución es
 - **Automatizado (medios simulados):** V1, V2a, V2b, V3 y V4 pasan en Chrome y Edge sobre la distribución de `npm run preview`. V3 y V4 usan los medios de prueba de Chromium, no cámara ni micrófono reales.
 - **Pendiente de una persona:** la toma real de cinco minutos con cámara y micrófono físicos, hablar y aparecer en cámara, y el bloqueo de permisos desde la interfaz del sitio (V3 y V4). Es el único paso que no puede hacer un agente sin una persona y dispositivos reales.
 - **MVP:** todavía **no** se da por validado; falta completar la sección «Validación manual pendiente» y volver a registrar aquí el resultado.
+- **Repetición del agente (2026-11-30):** sobre un `npm ci` limpio, `npm test` (85/85) y `npm run build` volvieron a pasar, y V1–V4 con medios simulados se repitieron en Chrome 158.0.8127.37 y Edge 158.0.4370.45 con resultado correcto. La persona mantenedora confirmó que hará la validación con dispositivos reales después; por eso el MVP sigue sin marcarse como validado.
 
 ## Entorno
 
