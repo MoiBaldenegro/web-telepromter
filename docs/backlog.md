@@ -99,3 +99,18 @@ Ejecutar cada caso por separado en Chrome y Edge de escritorio con un perfil de 
 1. Con el guion cargado, bloquear la cámara o el micrófono en los permisos del sitio y pulsar Grabar. Confirmar el mensaje de permisos, el guion y los ajustes intactos y el avance operativo. Restablecer el permiso y completar una toma corta.
 2. Simular ausencia desde la consola de DevTools, en el perfil de prueba y antes de pulsar Grabar. Ejecutar `Object.defineProperty(navigator.mediaDevices, 'getUserMedia', { configurable: true, value: async () => { throw new DOMException('Dispositivo de prueba ausente', 'NotFoundError'); } })`. Confirmar el mensaje de dispositivo ausente, que no se inicia captura y que el guion, los ajustes y la lectura siguen disponibles.
 3. Ejecutar `delete navigator.mediaDevices.getUserMedia` para recuperar el método del navegador en la misma página. Grabar, detener y descargar con los dispositivos reales y los permisos restaurados. Las pruebas de B05 y B06 cubren además pistas incompletas y desconexión durante la toma.
+
+## Estado de implementación y lo que falta
+
+Actualizado por el issue #11 (planificación) el 2026-11-30.
+
+- `B01`–`B08`: **completadas**. Los módulos `src/script.js`, `preferences.js`, `reader.js`, `devices.js`, `capture.js`, `download.js`, `session.js` y su integración en `src/main.js` cubren el alcance de [la visión](vision.md). `npm test` (85/85) y `npm run build` terminan correctamente (verificado de nuevo en esta corrida). V1–V4 pasan de forma automatizada con medios simulados en Chrome y Edge (ver [verification.md](verification.md)).
+- **Bloqueante para cerrar el MVP (requiere una persona):** completar la validación con cámara y micrófono reales en Chrome y Edge de escritorio en Windows: la toma de cinco minutos de V3 (grabar, detener, descargar y reproducir con imagen y sonido) y V4 con bloqueo real de permisos. Registrar el resultado en la tabla de [verification.md](verification.md). Es el único paso que no puede ejecutar un agente.
+
+### Mejoras pendientes (no bloquean el MVP)
+
+Ordenadas por valor; cada una cabe en una sesión de construcción.
+
+1. `p1` · Hacer reproducible la verificación de extremo a extremo dentro del repositorio: hoy el script Playwright vive en `.factory/outbox/` (ignorado por git). Añadir un script versionado (`npm run verify:e2e`) que levante `vite preview`, ejecute V1–V4 con medios simulados en Chrome/Edge y falle con código distinto de cero si algo no cumple.
+2. `p2` · Corregir la introducción desactualizada de `README.md` (aún describe «el esqueleto inicial» con «controles deshabilitados»; la aplicación está completa).
+3. `p2` · Añadir CI (GitHub Actions) que ejecute `npm ci`, `npm test` y `npm run build` en cada push y pull request.

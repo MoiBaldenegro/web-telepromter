@@ -1,9 +1,7 @@
 # Handoff
 
-- Issue #10/B08 (validación del MVP en Windows): repetido sobre un clon de `main` con `npm ci` limpio (23 paquetes, 0 vulnerabilidades), `npm test` (85/85 en verde, ~0,41 s) y `npm run build` (Vite 8.4.0, dist generado).
-- Se re-ejecutó `.factory/outbox/verify-b08.mjs` sobre `vite preview` con medios simulados: V1, V2a, V2b, V3 y V4 pasan en Chrome 158.0.8127.37 y Edge 158.0.4370.45. Resultados en `.factory/outbox/b08-results.json`.
-- V3 simulado: MIME `video/webm;codecs=vp8,opus`, extensión `.webm`, 640×480, duración del medio ≈6,56 s en ambos navegadores.
-- `docs/verification.md` recoge entorno, comandos, resultados, detalle V1–V4 y la sección «Validación manual pendiente»; se añadió la nota de la repetición del agente (2026-11-30). `README.md` mantiene la sección «Verificación».
-- La persona mantenedora indicó que hará la validación con cámara y micrófono reales (toma de 5 min) y el bloqueo de permisos después. Por eso el MVP aún no se marca como validado.
-- Estado: **done** para el alcance del agente; la parte que requiere dispositivos reales queda asignada a una persona.
-- Siguiente paso concreto: una persona ejecuta `npm run preview` y completa la lista «Validación manual pendiente» de `docs/verification.md` en Chrome y Edge; si todo pasa, marca el MVP como validado.
+- Issue #11 (planificación): revisé el estado del producto contra `docs/vision.md`. El alcance del MVP (B01–B08) está implementado y coincide con `docs/architecture.md`. Re-ejecuté `npm test` (85/85 en verde) y `npm run build` (ok, Vite 8.4.0) sobre el proyecto; ambos pasan.
+- Actualicé `docs/backlog.md` (sección «Estado de implementación y lo que falta») y `docs/architecture.md` (sección «Estado de implementación»). No toqué código de producto.
+- El único bloqueante para declarar el MVP validado es la validación con cámara y micrófono reales (toma de 5 min de V3 y V4 con bloqueo de permisos real) en Chrome y Edge de Windows; es humano-only. Por eso `productionReady` queda en `false` y el resultado de esta corrida es `needs-human`.
+- Siguiente paso concreto (persona): ejecutar `npm run preview`, completar en Chrome y Edge la sección «Validación manual pendiente» de `docs/verification.md` y registrar resultados; luego marcar el MVP como validado.
+- Mejoras no bloqueantes propuestas en `result.json` (nextIssues): verificación e2e versionada con `npm run verify:e2e`, corregir la intro de `README.md` y CI de GitHub Actions.
