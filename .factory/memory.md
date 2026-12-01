@@ -61,3 +61,5 @@ Agrega entradas cortas y fechadas; no borres las de otros salvo que ya no sean c
 - 2026-12-01 · Cierre del issue #28. El «listo» de la persona mantenedora se tomó como confirmación de la prueba solicitada en GitHub Pages con Supabase real (guardar, recargar, reabrir y pasar de Pendiente a Grabado). Se repitieron las 100 pruebas, la compilación y el e2e en Chrome y Edge con respuestas simuladas. La implementación y sus pruebas ya están en `main`.
 
 - 2026-12-01 · Issue #29. `scripts/mcp-server.mjs` expone `insert_script` por stdio y usa Supabase Auth con `MCP_SUPABASE_EMAIL` y `MCP_SUPABASE_PASSWORD`. El proceso lee el entorno y el `.env` de la raíz. Cada llamada crea un UUID y devuelve el estado `pending` de la biblioteca existente. Las pruebas usan el protocolo MCP, un servicio Supabase local simulado y la migración en PostgreSQL embebido.
+
+- 2026-12-01 · Issue #30. `docs/mcp.md` centraliza la instalación y conexión por stdio. El README enlaza la guía. La prueba de integración MCP lee de la guía los bloques JSON de configuración y de argumentos, resuelve la ruta de ejemplo al script del repositorio y ejecuta la llamada contra Supabase simulado.

@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { once } from 'node:events';
+import { readFile } from 'node:fs/promises';
+import { win32 } from 'node:path';
 import { createServer } from 'node:http';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
@@ -11,6 +13,16 @@ const entry = fileURLToPath(new URL('../scripts/mcp-server.mjs', import.meta.url
 const toolsInput = { title: '  México 🎥  ', body: '# Inicio\n\nLínea final\n' };
 
 test('MCP descubre la herramienta, valida entradas e inserta para la cuenta autenticada', { timeout: 20000 }, async (t) => {
+  const guide = await readFile(new URL('../docs/mcp.md', import.meta.url), 'utf8');
+  const [config, exampleInput] = Array.from(guide.matchAll(/^```json\r?\n([\s\S]*?)^```/gm), ([, json]) => JSON.parse(json));
+  const { command, args } = config.mcpServers['web-teleprompter'];
+  assert.equal(command, 'node');
+  assert.equal(args.length, 1);
+  assert.ok(win32.isAbsolute(args[0]));
+  const examplePath = win32.relative('C:/proyectos/web-telepromter', args[0]).replaceAll('\\', '/');
+  const exampleEntry = fileURLToPath(new URL(examplePath, new URL('../', import.meta.url)));
+  assert.equal(exampleEntry, entry);
+
   const calls = [];
   let acceptLogin = false;
   let acceptInsert = true;
@@ -54,7 +66,7 @@ test('MCP descubre la herramienta, valida entradas e inserta para la cuenta aute
   await once(api, 'listening');
   await client.connect(new StdioClientTransport({
     command: process.execPath,
-    args: [entry],
+    args: [exampleEntry],
     env: {
       VITE_SUPABASE_URL: `http://127.0.0.1:${api.address().port}`,
       VITE_SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_placeholder',
@@ -90,9 +102,10 @@ test('MCP descubre la herramienta, valida entradas e inserta para la cuenta aute
   acceptLogin = true;
   const first = await insert(toolsInput);
   const second = await insert({ ...toolsInput, format: 'text' });
+  const fromGuide = await insert(exampleInput);
   assert.match(first.structuredContent.id, /^[0-9a-f-]{36}$/);
   assert.notEqual(first.structuredContent.id, second.structuredContent.id);
-  assert.equal(calls.length, 4);
+  assert.equal(calls.length, 5);
   assert.equal(calls[1].url, '/auth/v1/token?grant_type=password');
 
   for (const [index, result] of [first, second].entries()) {
@@ -111,6 +124,9 @@ test('MCP descubre la herramienta, valida entradas e inserta para la cuenta aute
       format: index === 0 ? 'markdown' : 'text',
     });
   }
+
+  assert.deepEqual(fromGuide.structuredContent, { id: calls[4].body.id, status: 'pending' });
+  assert.deepEqual(calls[4].body, { ...exampleInput, id: fromGuide.structuredContent.id, format: 'markdown' });
 
   acceptInsert = false;
   const saveFailure = await insert(toolsInput);

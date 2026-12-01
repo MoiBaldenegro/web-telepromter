@@ -17,22 +17,7 @@ Para activar la biblioteca:
 
 ## Insertar guiones con MCP
 
-El servidor MCP se ejecuta localmente mediante `stdio`. Después de ejecutar `npm ci` y configurar la biblioteca, añade `MCP_SUPABASE_EMAIL` y `MCP_SUPABASE_PASSWORD` al archivo `.env` de la raíz. Usa la misma cuenta de Supabase Auth con la que abres **Guiones guardados** en la web. El servidor también admite esas variables y las dos variables `VITE_SUPABASE_*` desde el entorno del proceso.
-
-Configura tu cliente MCP para ejecutar `node` con la ruta absoluta a `scripts/mcp-server.mjs` como argumento. Por ejemplo, para un cliente que use `mcpServers`:
-
-```json
-{
-  "mcpServers": {
-    "web-teleprompter": {
-      "command": "node",
-      "args": ["C:/ruta/al/web-telepromter/scripts/mcp-server.mjs"]
-    }
-  }
-}
-```
-
-La herramienta `insert_script` recibe `title` (hasta 120 caracteres), `body` (el contenido) y `format` (`markdown` por omisión o `text`). Por ejemplo, envía `{"title":"Presentación","body":"# Inicio\n\nBienvenida al canal."}`. Cada llamada exitosa crea un guion y devuelve su UUID en `id` y el estado `pending`. Pulsa **Actualizar lista** en la biblioteca web para encontrarlo en **Pendientes**.
+Un cliente MCP local puede guardar guiones en Supabase con la herramienta `insert_script`. Sigue la [guía de instalación y conexión](docs/mcp.md) para configurar el cliente, enviar un guion de prueba y comprobar que aparece en **Guiones guardados**.
 
 ## Requisitos
 
