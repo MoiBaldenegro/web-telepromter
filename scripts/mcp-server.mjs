@@ -3,7 +3,7 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { createClient } from '@supabase/supabase-js';
 import { z } from 'zod';
-import { createScriptLibrary } from '../src/script-library.js';
+import { createScriptLibrary, SCRIPT_VIDEO_TYPES } from '../src/script-library.js';
 
 function readConfig() {
   try {
@@ -57,10 +57,11 @@ async function start({ url, key, email, password }) {
       title: z.string().trim().min(1).max(120).describe('Título del guion'),
       body: z.string().refine((value) => value.trim().length > 0, 'Escribe el contenido del guion.').describe('Contenido del guion'),
       format: z.enum(['markdown', 'text']).default('markdown').describe('Formato del contenido'),
+      video_type: z.enum(SCRIPT_VIDEO_TYPES).optional().describe('Tipo de video: short (corto) o long (largo)'),
     }),
     outputSchema: { id: z.uuid(), status: z.literal('pending') },
     annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
-  }, async ({ title, body, format }) => {
+  }, async ({ title, body, format, video_type }) => {
     try {
       await authenticate();
     } catch {
@@ -68,7 +69,7 @@ async function start({ url, key, email, password }) {
     }
 
     try {
-      const script = await library.insert({ id: randomUUID(), title, body, format });
+      const script = await library.insert({ id: randomUUID(), title, body, format, video_type });
       return {
         structuredContent: script,
         content: [{ type: 'text', text: JSON.stringify(script) }],

@@ -61,7 +61,7 @@ Llama a `insert_script` con estos argumentos. Si usas un chat, pídele que llame
 }
 ```
 
-`title` admite hasta 120 caracteres y `body` debe contener texto. El campo opcional `format` admite `markdown` (valor predeterminado) o `text`. La respuesta incluye un UUID en `id` y `"status": "pending"`. En la web, inicia sesión en **Guiones guardados**, pulsa **Actualizar lista**, elige **Pendientes** y abre **Prueba de conexión MCP**. Cada llamada exitosa crea un guion nuevo.
+`title` admite hasta 120 caracteres y `body` debe contener texto. El campo opcional `format` admite `markdown` (valor predeterminado) o `text`. El campo opcional `video_type` admite `short` (corto) o `long` (largo). Si se omite, el guion se muestra como **Sin clasificar**. La respuesta incluye un UUID en `id` y `"status": "pending"`. En la web, inicia sesión en **Guiones guardados**, pulsa **Actualizar lista**, elige **Pendientes** y abre **Prueba de conexión MCP**. Cada llamada exitosa crea un guion nuevo.
 
 ## Si la conexión falla
 

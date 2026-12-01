@@ -6,11 +6,11 @@ Aplicación web estática en español para leer un guion mientras se graba una t
 
 ## Biblioteca de guiones
 
-Con Supabase configurado, inicia sesión en **Guiones guardados**, escribe o importa un guion, añade un título y pulsa **Guardar guion**. El guion queda **Pendiente**. Puedes abrirlo desde la lista, guardar cambios en el mismo guion y marcarlo como **Grabado** cuando termines. El filtro muestra todos los guiones, los pendientes o los grabados. Las tomas de video se descargan al equipo.
+Con Supabase configurado, inicia sesión en **Guiones guardados**. En el editor, escribe o importa un guion, añade un título, elige **Corto** o **Largo** en **Tipo de video** y pulsa **Guardar guion**. El guion queda **Pendiente**. En la biblioteca puedes combinar los filtros de estado y tipo, abrir los guiones para editarlos y marcarlos como **Grabados**. Los guiones sin tipo aparecen como **Sin clasificar**. Las tomas de video se descargan al equipo.
 
 Para activar la biblioteca:
 
-1. En un proyecto de Supabase aplica `supabase/migrations/20261201000000_create_scripts.sql` desde su editor SQL. La migración limita el acceso a los guiones de la cuenta autenticada.
+1. En el editor SQL de Supabase, aplica las migraciones de `supabase/migrations/` por orden. Si la biblioteca ya existe, aplica solo `20261201000001_add_script_video_type.sql` antes de publicar esta versión. Los permisos por cuenta y los guiones existentes se conservan.
 2. Habilita el acceso por correo y contraseña en Supabase Auth y crea un usuario confirmado. [Inicio de sesión con contraseña](https://supabase.com/docs/reference/javascript/auth-signinwithpassword)
 3. En el archivo `.env` de la raíz, añade `VITE_SUPABASE_URL` con la URL HTTPS del proyecto y `VITE_SUPABASE_PUBLISHABLE_KEY` con su clave `sb_publishable_…`. Reinicia Vite o vuelve a compilar después de cambiar los valores. Ambas variables son públicas en el sitio compilado. [Claves de API de Supabase](https://supabase.com/docs/guides/getting-started/api-keys)
 4. Para GitHub Pages, configura ambas variables del mismo nombre en **Settings → Secrets and variables → Actions → Variables**, y ejecuta el workflow de despliegue.

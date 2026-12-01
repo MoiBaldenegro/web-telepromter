@@ -199,9 +199,7 @@ async function verifyWorkspace(page, base) {
     await page.locator('#script').clear();
 
     await page.setViewportSize({ width: 1280, height: 800 });
-    const signIn = page.getByRole('button', { name: 'Iniciar sesión' });
-    await signIn.waitFor();
-    await signIn.focus();
+    await page.locator('#script').focus();
     await page.keyboard.press('Tab');
     const focused = await page.locator('#fullscreen-button').evaluate((button) => ({
       active: button === document.activeElement,
@@ -857,7 +855,7 @@ try {
       entry.B12 = await runB12(page, base);
       entry.V3V4 = await runV3V4(page, base);
       await verifyScriptLibrary(page, base);
-      entry.library = 'guarda, reintenta, reabre, actualiza y filtra los guiones';
+      entry.library = 'guarda, reintenta, reabre y filtra por estado y tipo, con tarjetas adaptables';
       console.log(`${channel} ${entry.version} · V1–V4, B10–B12 y biblioteca aprobados`);
     } finally {
       await browserContext.close();

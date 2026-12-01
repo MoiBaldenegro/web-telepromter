@@ -14,7 +14,24 @@
       </header>
 
       <section class="editor mx-card mx-card--flat" aria-labelledby="script-label">
-        <h2 id="script-label"><label for="script">Guion</label></h2>
+        <header class="editor-header">
+          <h2 id="script-label"><label for="script">Guion</label></h2>
+          <a href="#script-library-label">Guiones guardados</a>
+        </header>
+        <div id="library-draft" class="library-fields" hidden>
+          <div class="mx-field">
+            <label for="library-title">Título del guion</label>
+            <input class="mx-input" id="library-title" maxlength="120" />
+          </div>
+          <div class="mx-field">
+            <label for="library-video-type">Tipo de video</label>
+            <select class="mx-input mx-select" id="library-video-type">
+              <option value="">Sin clasificar</option>
+              <option value="short">Corto</option>
+              <option value="long">Largo</option>
+            </select>
+          </div>
+        </div>
         <div class="editor-tools">
           <div class="mx-field">
             <label class="mx-field__label" for="script-file">Importar TXT o Markdown</label>
@@ -30,47 +47,11 @@
           </div>
         </div>
         <textarea class="mx-input" id="script" placeholder="Pega o escribe tu guion aquí"></textarea>
-        <section class="script-library" aria-labelledby="script-library-label">
-          <h3 id="script-library-label">Guiones guardados</h3>
-          <p id="library-message" class="mx-status" role="status">La biblioteca requiere una conexión con Supabase.</p>
-          <form id="library-login" method="post" hidden>
-            <div class="mx-field">
-              <label for="library-email">Correo electrónico</label>
-              <input class="mx-input" id="library-email" name="email" type="email" autocomplete="username" required />
-            </div>
-            <div class="mx-field">
-              <label for="library-password">Contraseña</label>
-              <input class="mx-input" id="library-password" name="password" type="password" autocomplete="current-password" required />
-            </div>
-            <button class="mx-button" type="submit">Iniciar sesión</button>
-          </form>
-          <div id="library-content" hidden>
-            <div class="mx-field">
-              <label for="library-title">Título del guion</label>
-              <input class="mx-input" id="library-title" maxlength="120" />
-            </div>
-            <div class="library-actions">
-              <button id="library-save" class="mx-button mx-button--accent" type="button">Guardar guion</button>
-              <button id="library-new" class="mx-button" type="button">Nuevo guion</button>
-            </div>
-            <div class="mx-field">
-              <label for="library-filter">Estado</label>
-              <select class="mx-input mx-select" id="library-filter">
-                <option value="">Todos</option>
-                <option value="pending">Pendientes</option>
-                <option value="recorded">Grabados</option>
-              </select>
-            </div>
-            <p id="library-empty" hidden>No hay guiones con este filtro.</p>
-            <ul id="library-list" class="library-list" aria-label="Guiones guardados"></ul>
-            <div class="library-actions">
-              <button id="library-prev" class="mx-button" type="button" hidden>Anterior</button>
-              <button id="library-next" class="mx-button" type="button" hidden>Siguiente</button>
-              <button id="library-reload" class="mx-button" type="button">Actualizar lista</button>
-              <button id="library-logout" class="mx-button" type="button">Cerrar sesión</button>
-            </div>
-          </div>
-        </section>
+        <div id="library-draft-actions" class="library-actions" hidden>
+          <button id="library-save" class="mx-button mx-button--accent" type="button">Guardar guion</button>
+          <button id="library-new" class="mx-button" type="button">Nuevo guion</button>
+        </div>
+        <p id="library-draft-message" class="mx-status" role="status"></p>
       </section>
 
       <section class="reader mx-card mx-card--flat" aria-labelledby="reader-label">
@@ -142,6 +123,55 @@
         </section>
 
         <p class="mx-field__error" id="preferences-status" role="status"></p>
+      </section>
+
+      <section class="script-library mx-card mx-card--flat" aria-labelledby="script-library-label">
+        <header class="library-header">
+          <h2 id="script-library-label" tabindex="-1">Guiones guardados</h2>
+          <div id="library-account-actions" class="library-actions" hidden>
+            <button id="library-reload" class="mx-button" type="button">Actualizar lista</button>
+            <button id="library-logout" class="mx-button" type="button">Cerrar sesión</button>
+          </div>
+        </header>
+        <p id="library-message" class="mx-status" role="status">La biblioteca requiere una conexión con Supabase.</p>
+        <form id="library-login" method="post" hidden>
+          <div class="mx-field">
+            <label for="library-email">Correo electrónico</label>
+            <input class="mx-input" id="library-email" name="email" type="email" autocomplete="username" required />
+          </div>
+          <div class="mx-field">
+            <label for="library-password">Contraseña</label>
+            <input class="mx-input" id="library-password" name="password" type="password" autocomplete="current-password" required />
+          </div>
+          <button class="mx-button" type="submit">Iniciar sesión</button>
+        </form>
+        <div id="library-content" hidden>
+          <div class="library-fields">
+            <div class="mx-field">
+              <label for="library-filter">Estado</label>
+              <select class="mx-input mx-select" id="library-filter">
+                <option value="">Todos los estados</option>
+                <option value="pending">Pendientes</option>
+                <option value="recorded">Grabados</option>
+              </select>
+            </div>
+            <div class="mx-field">
+              <label for="library-type-filter">Tipo de video guardado</label>
+              <select class="mx-input mx-select" id="library-type-filter">
+                <option value="">Todos los tipos</option>
+                <option value="short">Cortos</option>
+                <option value="long">Largos</option>
+                <option value="unclassified">Sin clasificar</option>
+              </select>
+            </div>
+          </div>
+          <p id="library-empty" hidden>Todavía no hay guiones guardados.</p>
+          <ul id="library-list" class="library-list" aria-label="Guiones guardados"></ul>
+          <div class="library-actions">
+            <button id="library-prev" class="mx-button" type="button" hidden>Anterior</button>
+            <button id="library-next" class="mx-button" type="button" hidden>Siguiente</button>
+          </div>
+        </div>
       </section>
     </main>
   </body>

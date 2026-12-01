@@ -79,6 +79,7 @@ test('MCP descubre la herramienta, valida entradas e inserta para la cuenta aute
   assert.deepEqual(tools.map(({ name }) => name), ['insert_script']);
   assert.deepEqual(tools[0].inputSchema.required, ['title', 'body']);
   assert.deepEqual(tools[0].inputSchema.properties.format.enum, ['markdown', 'text']);
+  assert.deepEqual(tools[0].inputSchema.properties.video_type.enum, ['short', 'long']);
   const insert = (args) => client.callTool({ name: 'insert_script', arguments: args }, undefined, { timeout: 5000 });
 
   for (const invalid of [
@@ -86,6 +87,7 @@ test('MCP descubre la herramienta, valida entradas e inserta para la cuenta aute
     { title: 'a'.repeat(121) },
     { body: ' \n\t' },
     { format: 'html' },
+    { video_type: 'other' },
     { status: 'recorded' },
   ]) {
     const result = await insert({ ...toolsInput, ...invalid });
@@ -101,7 +103,7 @@ test('MCP descubre la herramienta, valida entradas e inserta para la cuenta aute
 
   acceptLogin = true;
   const first = await insert(toolsInput);
-  const second = await insert({ ...toolsInput, format: 'text' });
+  const second = await insert({ ...toolsInput, format: 'text', video_type: 'long' });
   const fromGuide = await insert(exampleInput);
   assert.match(first.structuredContent.id, /^[0-9a-f-]{36}$/);
   assert.notEqual(first.structuredContent.id, second.structuredContent.id);
@@ -122,6 +124,7 @@ test('MCP descubre la herramienta, valida entradas e inserta para la cuenta aute
       title: 'México 🎥',
       body: toolsInput.body,
       format: index === 0 ? 'markdown' : 'text',
+      ...(index === 1 ? { video_type: 'long' } : {}),
     });
   }
 
