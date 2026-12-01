@@ -1,6 +1,5 @@
 # Handoff
 
-- Issue #20 implementado. El editor, el visor, la grabación y las preferencias usan tarjetas, botones, campos, chips y estados de MXVI. El visor usa el fondo índigo de MXVI en modo oscuro y conserva su fondo claro. La interfaz se apila en ventanas estrechas.
-- Se empaquetan el CSS y las fuentes locales de MXVI (ae714f2) junto con sus licencias. El procedimiento de sincronización está en `docs/architecture.md`. El catálogo existente cubrió la interfaz.
-- Verificado el 2026-12-01: `npm test` (93/93), `npm run build` y `npm run verify:e2e` en Chrome 158.0.8127.37 y Edge 158.0.4370.45 con medios simulados. La prueba cubre fuentes, foco y distribución a 360 y 1280 px.
-- Siguiente paso: la fábrica puede publicar el cambio con su flujo habitual. No se proponen issues nuevos.
+- Issue #21 completado. Se revisó el MVP contra la visión, el código, el README y el backlog. La documentación de arquitectura refleja los módulos y comandos actuales. El backlog contiene los pasos de reproducción y los criterios de aceptación de B10 y B11.
+- El 2026-12-01 pasaron `npm test` (93/93), `npm run build` y `npm run verify:e2e` en Chrome 158.0.8127.37 y Edge 158.0.4370.45 con medios simulados. En ambos navegadores también se reprodujeron B10 y B11 fuera de la suite. La validación manual con cámara y micrófono físicos sigue pendiente.
+- `productionReady=false`. El resultado de la fábrica propone dos bugs para constructor. Siguiente paso: corregir B10 (`p1`), empezando por invalidar una lectura de archivo pendiente al pulsar Grabar, y comprobar los resultados tardíos con cobertura de regresión.

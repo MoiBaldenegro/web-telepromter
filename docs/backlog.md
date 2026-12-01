@@ -1,6 +1,35 @@
 # Backlog del MVP
 
-Orden de implementación propuesto por el issue #2 a partir de [la visión](vision.md) y [la arquitectura](architecture.md). Cada tarea cabe en una sesión de construcción. `p0` habilita el trabajo posterior y `p1` corresponde a entregas obligatorias del MVP. Las tareas con dependencias ya resueltas pueden avanzar en paralelo.
+## Trabajo pendiente (issue #21)
+
+### B10 · Evitar que una importación pendiente cambie el guion de una toma
+
+`p1` · `bug` · Constructor.
+
+- En Chrome y Edge, con un guion listo, seleccionar un TXT y retrasar `File.arrayBuffer()`. Pulsar Grabar y resolver la lectura del archivo cuando el estado sea Grabando. El texto importado reemplaza el guion aunque el editor esté deshabilitado y el lector vuelve al inicio.
+- Invalidar las importaciones en curso al pulsar Grabar. Su éxito o error tardío debe dejar intactos el guion, el formato, la posición y el mensaje de importación vigentes. Cubrir resoluciones mientras se solicitan permisos y durante la toma, y comprobar que el resultado invalidado tampoco se aplica después de finalizar. Una selección nueva después de la toma se importa normalmente. Añadir cobertura de regresión y ejecutar `npm test` y `npm run verify:e2e`.
+
+### B11 · Habilitar Reanudar si un ajuste extiende un guion finalizado
+
+`p2` · `bug` · Constructor.
+
+- En Chrome y Edge con ventana de 1280 × 900, cargar seis líneas cortas en modo texto plano. Iniciar a tamaño predeterminado, esperar el estado Finalizado y subir el tamaño a 5 rem. El visor tiene texto por recorrer, sigue en estado Finalizado y el control de lectura sigue deshabilitado.
+- Si un ajuste deja texto por recorrer después de finalizar, habilitar Reanudar en la posición visible y esperar una acción para continuar. El botón y Espacio reanudan desde esa posición y el lector vuelve a Finalizado al llegar al nuevo fondo. Si la posición sigue al fondo tras el ajuste, conservar Finalizado. Añadir cobertura de regresión y ejecutar `npm test` y `npm run verify:e2e`.
+
+### Checklist production-ready (issue #21, 2026-12-01)
+
+| Condición | Estado |
+| --- | --- |
+| Alcance del MVP | Flujo principal implementado. B10 afecta la estabilidad del guion durante una toma. B11 afecta la reanudación de la lectura tras cambiar un ajuste. |
+| Pruebas | `npm test` 93/93 y `npm run build` correctos. `npm run verify:e2e` pasó V1–V4 con medios simulados y las comprobaciones MXVI en Chrome 158.0.8127.37 y Edge 158.0.4370.45. |
+| README | Incluye instalación, ejecución y pruebas. |
+| Bugs conocidos e issues p0 | B10 y B11 confirmados en ambos navegadores. La lista de issues abiertos suministrada está vacía fuera del #21. |
+
+`productionReady=false` por B10 y B11. La toma de cinco minutos con cámara y micrófono físicos y la validación manual V4 siguen pendientes de evidencia. [Visión del producto](vision.md) · [Procedimiento manual](verification.md#validación-manual-pendiente-requiere-una-persona)
+
+## Historial de implementación
+
+B01–B09 están implementadas. El e2e versionado, la CI, la documentación HTTPS, las correcciones del e2e y la integración de MXVI también están entregados (#12–#16 y #20). B09 agregó el flujo de publicación para GitHub Pages. La configuración de Pages requiere permisos administrativos en el repositorio.
 
 ## B01 — Esqueleto estático y pruebas
 
@@ -108,27 +137,3 @@ Ejecutar cada caso por separado en Chrome y Edge de escritorio con un perfil de 
 1. Con el guion cargado, bloquear la cámara o el micrófono en los permisos del sitio y pulsar Grabar. Confirmar el mensaje de permisos, el guion y los ajustes intactos y el avance operativo. Restablecer el permiso y completar una toma corta.
 2. Simular ausencia desde la consola de DevTools, en el perfil de prueba y antes de pulsar Grabar. Ejecutar `Object.defineProperty(navigator.mediaDevices, 'getUserMedia', { configurable: true, value: async () => { throw new DOMException('Dispositivo de prueba ausente', 'NotFoundError'); } })`. Confirmar el mensaje de dispositivo ausente, que no se inicia captura y que el guion, los ajustes y la lectura siguen disponibles.
 3. Ejecutar `delete navigator.mediaDevices.getUserMedia` para recuperar el método del navegador en la misma página. Grabar, detener y descargar con los dispositivos reales y los permisos restaurados. Las pruebas de B05 y B06 cubren además pistas incompletas y desconexión durante la toma.
-
-## Estado de implementación y checklist production-ready
-
-Revisado por los issues #11 y #17 (planificación) y cerrado por el issue #19 (revisión final) el 2026-12-01.
-
-- `B01`–`B09`: **completadas**. Los módulos `src/script.js`, `preferences.js`, `reader.js`, `devices.js`, `capture.js`, `download.js`, `session.js` y su integración en `src/main.js` cubren todo el alcance de [la visión](vision.md). B09 publica la distribución en GitHub Pages.
-- **Automatización:** `npm test` pasa **93/93** y `npm run build` genera `dist/` correctamente (re-verificado por el issue #19 el 2026-12-01). `npm run verify:e2e` compila, sirve `dist/` y ejecuta V1–V4 con medios simulados en Chrome y Edge. La CI de GitHub Actions (`.github/workflows/ci.yml`) ejecuta `npm ci`, `npm test`, `npm run build` y `npm run verify:e2e` en `windows-latest` con Node 22.x.
-- **README:** explica requisitos, instalación (`npm ci`), ejecución (`npm run dev`/`npm run preview`), pruebas (`npm test`), verificación e2e (`npm run verify:e2e`) y despliegue estático por HTTPS.
-
-### Checklist production-ready (issue #19)
-
-| Condición | Estado |
-| --- | --- |
-| El alcance del MVP de `docs/vision.md` está completo (B01–B09). | Cumplida. |
-| Los tests pasan (`npm test` 93/93) y `npm run build` genera `dist/`. | Cumplida (re-verificado el 2026-12-01). |
-| El `README.md` explica cómo instalar, correr y probar. | Cumplida. |
-| No quedan bugs conocidos ni issues `p0`. | Cumplida: el backlog está vacío y los bugs del e2e (#15, #16) están corregidos. |
-
-Con esas cuatro condiciones, el producto se marca **`productionReady=true`** y no se proponen issues nuevos.
-
-### Recomendaciones humanas (no bloquean el cierre)
-
-- Activar GitHub Pages una sola vez (`Settings → Pages → Source: GitHub Actions`) para que el workflow de despliegue publique en https://moibaldenegro.github.io/web-telepromter/.
-- Repetir la validación manual con dispositivos reales descrita en [verification.md](verification.md) (V3 de cinco minutos y V4 con bloqueo de permisos) como comprobación de aceptación en Chrome y Edge de escritorio en Windows. La verificación automatizada V1–V4 con medios simulados y la CI ya cubren el flujo completo; esta validación es una comprobación final opcional, no un pendiente de construcción.
