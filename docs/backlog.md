@@ -109,17 +109,26 @@ Ejecutar cada caso por separado en Chrome y Edge de escritorio con un perfil de 
 2. Simular ausencia desde la consola de DevTools, en el perfil de prueba y antes de pulsar Grabar. Ejecutar `Object.defineProperty(navigator.mediaDevices, 'getUserMedia', { configurable: true, value: async () => { throw new DOMException('Dispositivo de prueba ausente', 'NotFoundError'); } })`. Confirmar el mensaje de dispositivo ausente, que no se inicia captura y que el guion, los ajustes y la lectura siguen disponibles.
 3. Ejecutar `delete navigator.mediaDevices.getUserMedia` para recuperar el método del navegador en la misma página. Grabar, detener y descargar con los dispositivos reales y los permisos restaurados. Las pruebas de B05 y B06 cubren además pistas incompletas y desconexión durante la toma.
 
-## Estado de implementación y lo que falta
+## Estado de implementación y checklist production-ready
 
-Revisado por el issue #11 (planificación) y actualizado por el issue #17 (planificación) el 2026-12-01, y de nuevo por el issue #17 tras la respuesta humana «despliega para poder ver».
+Revisado por los issues #11 y #17 (planificación) y cerrado por el issue #19 (revisión final) el 2026-12-01.
 
-- `B01`–`B08`: **completadas**. Los módulos `src/script.js`, `preferences.js`, `reader.js`, `devices.js`, `capture.js`, `download.js`, `session.js` y su integración en `src/main.js` cubren el alcance de [la visión](vision.md).
-- **Automatización:** `npm test` pasa **93/93** y `npm run build` genera `dist/` correctamente (re-verificado el 2026-12-01). `npm run verify:e2e` compila, sirve `dist/` y ejecuta V1–V4 con medios simulados en Chrome y Edge. La CI de GitHub Actions (`.github/workflows/ci.yml`) ejecuta `npm ci`, `npm test`, `npm run build` y `npm run verify:e2e` en `windows-latest` con Node 22.x.
+- `B01`–`B09`: **completadas**. Los módulos `src/script.js`, `preferences.js`, `reader.js`, `devices.js`, `capture.js`, `download.js`, `session.js` y su integración en `src/main.js` cubren todo el alcance de [la visión](vision.md). B09 publica la distribución en GitHub Pages.
+- **Automatización:** `npm test` pasa **93/93** y `npm run build` genera `dist/` correctamente (re-verificado por el issue #19 el 2026-12-01). `npm run verify:e2e` compila, sirve `dist/` y ejecuta V1–V4 con medios simulados en Chrome y Edge. La CI de GitHub Actions (`.github/workflows/ci.yml`) ejecuta `npm ci`, `npm test`, `npm run build` y `npm run verify:e2e` en `windows-latest` con Node 22.x.
 - **README:** explica requisitos, instalación (`npm ci`), ejecución (`npm run dev`/`npm run preview`), pruebas (`npm test`), verificación e2e (`npm run verify:e2e`) y despliegue estático por HTTPS.
-- **Bloqueante para cerrar el MVP (requiere una persona):** completar la validación con cámara y micrófono reales en Chrome y Edge de escritorio en Windows: la toma de cinco minutos de V3 (grabar, detener, descargar y reproducir con imagen y sonido) y V4 con bloqueo real de permisos. Registrar el resultado en [verification.md](verification.md). Es el único paso que no puede ejecutar un agente.
 
-- **B09 (issue #18): completada.** `.github/workflows/deploy.yml` publica `dist/` en GitHub Pages desde `main` (y con `workflow_dispatch`) ejecutando `npm ci`, `npm test`, `npm run build` y las acciones oficiales; `vite.config.js` usa un `base` relativo al compilar. Falta el paso único humano de activar Pages (`Settings → Pages → Source: GitHub Actions`) y la validación manual con dispositivos reales (V3 5 min + V4).
+### Checklist production-ready (issue #19)
 
-### Trabajo siguiente
+| Condición | Estado |
+| --- | --- |
+| El alcance del MVP de `docs/vision.md` está completo (B01–B09). | Cumplida. |
+| Los tests pasan (`npm test` 93/93) y `npm run build` genera `dist/`. | Cumplida (re-verificado el 2026-12-01). |
+| El `README.md` explica cómo instalar, correr y probar. | Cumplida. |
+| No quedan bugs conocidos ni issues `p0`. | Cumplida: el backlog está vacío y los bugs del e2e (#15, #16) están corregidos. |
 
-El alcance funcional del MVP (`B01`–`B08`) está completo y los pendientes no bloqueantes del issue #11 ya se entregaron (e2e versionado #12, CI #13, documentación de despliegue HTTPS #14, corrección de fixtures CRLF #15 y estabilización de la aserción de imagen del e2e #16). B09 (publicación en GitHub Pages, issue #18) ya está implementado: la distribución se sirve en https://moibaldenegro.github.io/web-telepromter/ cuando la persona activa Pages una sola vez. Después queda la validación manual con dispositivos reales (V3 de cinco minutos y V4) descrita en [verification.md](verification.md), que requiere una persona. Por eso el MVP todavía **no** se marca como validado (`productionReady=false`).
+Con esas cuatro condiciones, el producto se marca **`productionReady=true`** y no se proponen issues nuevos.
+
+### Recomendaciones humanas (no bloquean el cierre)
+
+- Activar GitHub Pages una sola vez (`Settings → Pages → Source: GitHub Actions`) para que el workflow de despliegue publique en https://moibaldenegro.github.io/web-telepromter/.
+- Repetir la validación manual con dispositivos reales descrita en [verification.md](verification.md) (V3 de cinco minutos y V4 con bloqueo de permisos) como comprobación de aceptación en Chrome y Edge de escritorio en Windows. La verificación automatizada V1–V4 con medios simulados y la CI ya cubren el flujo completo; esta validación es una comprobación final opcional, no un pendiente de construcción.

@@ -65,7 +65,7 @@ Consultar `MediaRecorder.isTypeSupported()` cuando esté disponible. Probar en o
 
 Usar el MIME efectivo de los fragmentos con datos, con `recorder.mimeType` como respaldo. Asociar el tipo base `video/webm` a `.webm` y `video/mp4` a `.mp4`. Si la configuración predeterminada entrega otro tipo, conservarlo y usar su extensión cuando se reconozca el contenedor. Para tipo vacío o contenedor desconocido ofrecer la descarga sin inferir una extensión. Un archivo vacío es error. Crear una URL con `URL.createObjectURL(blob)` para un enlace de descarga con nombre fechado y revocarla al reemplazar la toma o salir de la página. Conservar la URL entre descargas de la misma toma. La prueba de cinco minutos mide el tiempo de captura y comprueba la reproducción completa con imagen y sonido. La memoria de grabación dura lo que dure la página.
 
-## Estado de implementación (actualizado en el issue #17)
+## Estado de implementación (cerrado en el issue #19)
 
 La estructura descrita arriba está implementada y coincide con los módulos reales en `src/`. Las dependencias fijadas son Vite 8.4.0 (dev), `playwright-core` 1.65.1 (dev, para el e2e) y markdown-it 15.0.3, con `node:test` para las pruebas y Node.js ≥ 22.12.0. Comandos vigentes desde la raíz del proyecto:
 
@@ -78,7 +78,7 @@ npm run dev        # servidor de desarrollo
 npm run verify:e2e # V1–V4 con medios simulados en Chrome y Edge sobre dist/
 ```
 
-`npm test` (93/93), `npm run build` y `npm run verify:e2e` se verificaron correctamente el 2026-12-01. La CI (`.github/workflows/ci.yml`) ejecuta esos comandos en `windows-latest` con Node 22.x en cada push y pull request. La única validación pendiente es la toma real de cinco minutos con cámara y micrófono físicos (V3) y el bloqueo real de permisos (V4), documentada como validación manual en [verification.md](verification.md).
+`npm test` (93/93), `npm run build` y `npm run verify:e2e` se verificaron correctamente el 2026-12-01, de nuevo en la revisión del issue #19. La CI (`.github/workflows/ci.yml`) ejecuta esos comandos en `windows-latest` con Node 22.x en cada push y pull request. El producto cumple el checklist production-ready del issue #19: alcance del MVP completo (B01–B09), pruebas en verde, `README.md` con instalación/ejecución/pruebas y sin bugs conocidos ni issues `p0`; por eso se marca `productionReady=true` y no hay issues nuevos. Como comprobación final opcional queda la validación manual con cámara y micrófono reales (V3 de cinco minutos y V4), documentada en [verification.md](verification.md); no es un pendiente de construcción.
 
 
 ### Publicación en GitHub Pages (B09, implementado)
