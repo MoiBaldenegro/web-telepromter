@@ -34,6 +34,12 @@ Los comandos `npm ci`, `npm test`, `npm run build` y `npm run preview` permiten 
 
 En desarrollo, `localhost` se considera un **origen seguro**, así que `getUserMedia` y `MediaRecorder` funcionan con `npm run dev` y `npm run preview` sin certificados. En producción la aplicación **debe** servirse por **HTTPS**: los navegadores solo conceden cámara y micrófono en orígenes seguros (`https://` o `localhost`). Si publicas `dist/` por HTTP simple, la grabación fallará aunque concedas los permisos.
 
+### GitHub Pages (revisión en línea)
+
+La aplicación se publica como página de proyecto en [https://moibaldenegro.github.io/web-telepromter/](https://moibaldenegro.github.io/web-telepromter/). El workflow [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml) se ejecuta en cada push a `main` y también a mano con `workflow_dispatch` (**Actions → Despliegue en GitHub Pages → Run workflow**).
+
+El workflow ejecuta `npm ci`, `npm test` y `npm run build`, y publica `dist/` con las acciones oficiales `actions/configure-pages`, `actions/upload-pages-artifact` y `actions/deploy-pages` con los permisos `pages: write` e `id-token: write`. Para que `assets/` cargue desde el subdirectorio del proyecto, `vite.config.js` fija un `base` relativo (`./`) al compilar.
+
 Pasos reproducibles:
 
 1. Compila desde un clon limpio:
@@ -43,7 +49,9 @@ Pasos reproducibles:
    npm run build
    ```
 
-2. Publica el contenido de `dist/` en un alojamiento estático que entregue HTTPS (por ejemplo, GitHub Pages, Netlify, Vercel, Cloudflare Pages o un servidor propio con TLS). Sube `index.html` y la carpeta `assets/`; no subas `node_modules/` ni el código fuente. Sirve el sitio desde la raíz del dominio (una página de nivel superior), que es la configuración por defecto de Vite.
-3. Abre la URL `https://` en Chrome o Edge y comprueba que la página carga y que el navegador la trata como origen seguro (`window.isSecureContext` es `true`). Pulsa Grabar y verifica que se solicitan cámara y micrófono.
+2. Publica el contenido de `dist/` en un alojamiento estático que entregue HTTPS. Con GitHub Pages basta con hacer push a `main` o lanzar el workflow desde **Actions**; el `base` relativo hace que `index.html` y `assets/` funcionen bajo `/web-telepromter/`. En otros alojamientos (Netlify, Vercel, Cloudflare Pages o un servidor propio con TLS) sube `index.html` y la carpeta `assets/`; no subas `node_modules/` ni el código fuente.
+3. Configuración inicial, una sola vez y a cargo de una persona con permisos de administración del repositorio: en **Settings → Pages → Source** elige **GitHub Actions**. Sin ese ajuste el job «Publicar en GitHub Pages» falla.
+4. Repite el despliegue con un push a `main` o con **Run workflow** en la pestaña **Actions**.
+5. Abre [https://moibaldenegro.github.io/web-telepromter/](https://moibaldenegro.github.io/web-telepromter/) en Chrome o Edge y comprueba que la página carga sin errores de consola ni 404 en `assets/`. La URL es HTTPS (origen seguro): `window.isSecureContext` es `true` y el botón Grabar solicita cámara y micrófono.
 
 Para volver a comprobar la distribución antes de publicarla puedes usar `npm run preview`, que sirve `dist/` en `http://localhost:4173`; al ser `localhost`, ese origen también es seguro. Cierra el servidor con Ctrl+C al terminar.
