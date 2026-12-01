@@ -139,18 +139,24 @@ async function verifyWorkspace(page, base) {
   const initialViewport = page.viewportSize();
 
   try {
-    for (const width of [360, 1280]) {
+    for (const width of [360, 899, 900, 1280]) {
       await page.setViewportSize({ width, height: 800 });
       const layout = await page.evaluate(async () => {
         await document.fonts.ready;
         const editor = document.querySelector('.editor');
         const reader = document.querySelector('.reader');
+        const display = reader.querySelector('.reader-display');
         const editorBox = editor.getBoundingClientRect();
         const readerBox = reader.getBoundingClientRect();
+        const displayBox = display.getBoundingClientRect();
+        const controlsBox = reader.querySelector('.reader-controls').getBoundingClientRect();
         return {
           fits: document.documentElement.scrollWidth <= document.documentElement.clientWidth,
           sideBySide: editorBox.right <= readerBox.left && editorBox.top === readerBox.top,
-          stacked: editorBox.bottom <= readerBox.top,
+          readerAboveEditor: readerBox.bottom <= editorBox.top,
+          displayTop: displayBox.top,
+          displayAboveControls: displayBox.bottom <= controlsBox.top,
+          displayBelowControls: displayBox.top >= controlsBox.bottom,
           background: getComputedStyle(document.body).backgroundColor,
           radius: getComputedStyle(reader).borderRadius,
           fonts: [...document.fonts]
@@ -160,7 +166,14 @@ async function verifyWorkspace(page, base) {
       });
 
       assert.ok(layout.fits, `La interfaz cabe en ${width} px`);
-      assert.ok(width === 360 ? layout.stacked : layout.sideBySide);
+      if (width < 900) {
+        assert.ok(layout.readerAboveEditor, 'En móvil el lector queda antes que el editor');
+        assert.ok(layout.displayTop >= 0 && layout.displayTop <= 16, 'El visor queda junto al borde superior');
+        assert.ok(layout.displayAboveControls, 'Los controles quedan debajo del visor en móvil');
+      } else {
+        assert.ok(layout.sideBySide, 'En escritorio el editor sigue a la izquierda del lector');
+        assert.ok(layout.displayBelowControls, 'En escritorio los controles siguen encima del visor');
+      }
       assert.equal(layout.background, 'rgb(7, 7, 22)');
       assert.equal(layout.radius, '0px');
       for (const font of ['Geist', 'Geist Mono', 'Geist Pixel']) {
@@ -168,6 +181,23 @@ async function verifyWorkspace(page, base) {
       }
     }
 
+    await page.setViewportSize({ width: 360, height: 800 });
+    await page.keyboard.press('Tab');
+    assert.ok(
+      await page.locator('.reader-display').evaluate((display) => display === document.activeElement),
+      'El visor recibe el primer foco de teclado en móvil',
+    );
+
+    const source = 'Primera línea del guion';
+    await page.locator('#script').fill(`# ${source}`);
+    await waitReader(page, 'ready');
+    await page.evaluate(() => window.scrollTo(0, 0));
+    const firstLine = page.locator('.reader-content h1');
+    assert.equal(await firstLine.textContent(), source);
+    assert.ok((await firstLine.boundingBox()).y <= 24, 'El texto empieza cerca del borde superior');
+    await page.locator('#script').clear();
+
+    await page.setViewportSize({ width: 1280, height: 800 });
     await page.locator('#script').focus();
     await page.keyboard.press('Tab');
     const focused = await page.locator('#fullscreen-button').evaluate((button) => ({
@@ -179,7 +209,7 @@ async function verifyWorkspace(page, base) {
     await page.setViewportSize(initialViewport);
   }
 
-  return 'paneles adaptables, estilos y fuentes MXVI y foco visible con teclado';
+  return 'visor junto al borde superior en móvil, paneles laterales en escritorio, estilos y fuentes MXVI y foco visible con teclado';
 }
 
 async function runV1(page, base, context) {

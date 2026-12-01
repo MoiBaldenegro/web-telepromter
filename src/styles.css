@@ -341,6 +341,28 @@
   }
 }
 
+@media (width < 900px) {
+  .workspace {
+    padding-block-start: calc(var(--gap-card) / 2);
+    reading-flow: grid-rows;
+  }
+
+  .reader {
+    order: -1;
+    padding-block-start: 0;
+    reading-flow: flex-visual;
+  }
+
+  .reader-display {
+    order: -1;
+    padding-block-start: calc(var(--gap-card) / 2);
+  }
+
+  .reader-content > :first-child {
+    margin-block-start: 0;
+  }
+}
+
 @media (min-width: 900px) {
   .workspace {
     grid-template-columns: minmax(0, 1fr) minmax(0, 2.2fr);

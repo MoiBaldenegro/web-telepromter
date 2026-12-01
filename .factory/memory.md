@@ -51,3 +51,5 @@ Agrega entradas cortas y fechadas; no borres las de otros salvo que ya no sean c
 - 2026-12-01 · Issue #25/B12. `main.js` escucha `resize` y llama a `refreshLayout()` con la posición que conserva el controlador. La regresión e2e restablece los ajustes predeterminados y prueba 1280 × 900 → 1280 × 780 con el botón y Espacio, además de conservar Fin del guion al ampliar la altura. Pasaron 96 pruebas y toda la suite e2e en Chrome y Edge, incluida B11.
 
 - 2026-12-01 · Issue #26. El MVP está implementado y B10–B12 pasaron junto con V1–V4 simulados en Chrome 158.0.8127.37 y Edge 158.0.4370.45. Pasaron 96 pruebas y la compilación. Con el README completo y el backlog vacío, el checklist de #26 da `productionReady=true` y `nextIssues=[]`. La aceptación manual V3 (cinco minutos) y V4 con dispositivos reales sigue pendiente.
+
+- 2026-12-01 · Issue #27. Por debajo del corte existente de 900 px, el visor es el primer elemento visible y `reading-flow` alinea la navegación por teclado con ese orden en Chromium. El e2e cubre el borde superior, la posición inicial de un encabezado del guion y la transición de una columna a dos a los 900 px.
