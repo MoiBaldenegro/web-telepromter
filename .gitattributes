@@ -1,0 +1,4 @@
+# Normaliza los archivos de texto a LF en el repositorio y en el checkout.
+# En Windows (core.autocrlf=true) evita que los fixtures lleguen con CRLF a las
+# pruebas y al e2e de la CI, donde la comparación de texto es exacta.
+* text=auto eol=lf

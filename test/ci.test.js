@@ -35,3 +35,16 @@ test('la CI de GitHub Actions cubre push, pull_request, Node 22 y los comandos',
   assert.match(readme, /badge\.svg/, 'el README debe mostrar el badge de la CI');
   assert.match(readme, /actions\/workflows\/ci\.yml/, 'el badge debe apuntar al workflow ci.yml');
 });
+
+test('el checkout fija LF para que los fixtures no cambien en Windows', async () => {
+  const attributes = await readFile(resolve(root, '.gitattributes'), 'utf8');
+  const rules = attributes
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter((line) => line && !line.startsWith('#'));
+
+  assert.ok(
+    rules.some((line) => /^\*\s+text=auto\s+eol=lf$/.test(line)),
+    'falta la regla «* text=auto eol=lf» en .gitattributes para evitar CRLF en el checkout de Windows',
+  );
+});
