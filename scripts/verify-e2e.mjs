@@ -134,6 +134,54 @@ function attachErrors(page) {
   return failures;
 }
 
+async function verifyWorkspace(page, base) {
+  await page.goto(base);
+  const initialViewport = page.viewportSize();
+
+  try {
+    for (const width of [360, 1280]) {
+      await page.setViewportSize({ width, height: 800 });
+      const layout = await page.evaluate(async () => {
+        await document.fonts.ready;
+        const editor = document.querySelector('.editor');
+        const reader = document.querySelector('.reader');
+        const editorBox = editor.getBoundingClientRect();
+        const readerBox = reader.getBoundingClientRect();
+        return {
+          fits: document.documentElement.scrollWidth <= document.documentElement.clientWidth,
+          sideBySide: editorBox.right <= readerBox.left && editorBox.top === readerBox.top,
+          stacked: editorBox.bottom <= readerBox.top,
+          background: getComputedStyle(document.body).backgroundColor,
+          radius: getComputedStyle(reader).borderRadius,
+          fonts: [...document.fonts]
+            .filter((font) => font.status === 'loaded')
+            .map((font) => font.family.replaceAll('"', '').replaceAll("'", '')),
+        };
+      });
+
+      assert.ok(layout.fits, `La interfaz cabe en ${width} px`);
+      assert.ok(width === 360 ? layout.stacked : layout.sideBySide);
+      assert.equal(layout.background, 'rgb(7, 7, 22)');
+      assert.equal(layout.radius, '0px');
+      for (const font of ['Geist', 'Geist Mono', 'Geist Pixel']) {
+        assert.ok(layout.fonts.includes(font), `Se carga la fuente local ${font}`);
+      }
+    }
+
+    await page.locator('#script').focus();
+    await page.keyboard.press('Tab');
+    const focused = await page.locator('#fullscreen-button').evaluate((button) => ({
+      active: button === document.activeElement,
+      outline: getComputedStyle(button).outlineStyle,
+    }));
+    assert.deepEqual(focused, { active: true, outline: 'solid' });
+  } finally {
+    await page.setViewportSize(initialViewport);
+  }
+
+  return 'paneles adaptables, estilos y fuentes MXVI y foco visible con teclado';
+}
+
 async function runV1(page, base, context) {
   const failures = attachErrors(page);
   const external = [];
@@ -221,7 +269,7 @@ async function runV2a(page, base) {
 
   await page.locator('#pref-theme').selectOption('dark');
   styles = await displayStyles(page);
-  assert.equal(styles.background, 'rgb(13, 17, 23)');
+  assert.equal(styles.background, 'rgb(7, 7, 22)');
 
   const saved = JSON.parse(await page.evaluate((key) => localStorage.getItem(key), storageKey));
   assert.deepEqual(saved, {
@@ -564,6 +612,7 @@ try {
       entry.version = browserContext.browser().version();
       const page = browserContext.pages()[0];
       page.setDefaultTimeout(15_000);
+      entry.design = await verifyWorkspace(page, base);
       entry.V1 = await runV1(page, base, browserContext);
       entry.V2a = await runV2a(page, base);
       entry.V2b = await runV2b(page, base);

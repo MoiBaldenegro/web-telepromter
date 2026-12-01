@@ -1,7 +1,6 @@
 # Handoff
 
-- Issue #19 (planificación, revisión final). Revisé el producto contra `docs/vision.md`: el alcance del MVP (B01–B09) está completo. Re-ejecuté `npm test` (93/93, exit 0) y `npm run build` (ok, `dist/` generado) el 2026-12-01. El `README.md` explica requisitos, instalación (`npm ci`), ejecución (`npm run dev`/`npm run preview`), pruebas (`npm test`), e2e (`npm run verify:e2e`) y despliegue por HTTPS. No hay bugs conocidos ni issues `p0`; el backlog estaba vacío.
-- Cumplido el checklist production-ready del issue #19, marqué `productionReady=true` y dejé `nextIssues=[]` (no se propone trabajo de construcción: no falta nada del MVP).
-- Actualicé `docs/backlog.md` (sección de estado con tabla del checklist y recomendaciones humanas no bloqueantes) y `docs/architecture.md` (estado de implementación cerrado en #19). Reescribí este handoff y añadí una entrada fechada en `.factory/memory.md`.
-- Recomendaciones humanas, no bloqueantes: activar GitHub Pages una sola vez (`Settings → Pages → Source: GitHub Actions`) y repetir la validación manual con dispositivos reales (V3 de 5 min + V4) descrita en `docs/verification.md`.
-- Nota de entorno: la sesión de opencode quedó anclada en `C:\Users\Moises\Desktop\tomatesoft-services` con `external_directory=deny`; leí/escribí el work-directory `C:\Users\Moises\Desktop\nahual\work-directory\web-telepromter` con scripts Node (`fs` + `spawnSync`) lanzados desde el cwd. Los archivos canónicos se escribieron en ese work-directory.
+- Issue #20 implementado. El editor, el visor, la grabación y las preferencias usan tarjetas, botones, campos, chips y estados de MXVI. El visor usa el fondo índigo de MXVI en modo oscuro y conserva su fondo claro. La interfaz se apila en ventanas estrechas.
+- Se empaquetan el CSS y las fuentes locales de MXVI (ae714f2) junto con sus licencias. El procedimiento de sincronización está en `docs/architecture.md`. El catálogo existente cubrió la interfaz.
+- Verificado el 2026-12-01: `npm test` (93/93), `npm run build` y `npm run verify:e2e` en Chrome 158.0.8127.37 y Edge 158.0.4370.45 con medios simulados. La prueba cubre fuentes, foco y distribución a 360 y 1280 px.
+- Siguiente paso: la fábrica puede publicar el cambio con su flujo habitual. No se proponen issues nuevos.

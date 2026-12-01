@@ -57,6 +57,14 @@ const TOGGLE_LABELS = {
   [READER_STATES.FINISHED]: 'Iniciar lectura',
 };
 
+const READER_STATUS_LABELS = {
+  [READER_STATES.EMPTY]: 'Sin guion',
+  [READER_STATES.READY]: 'Guion listo',
+  [READER_STATES.RUNNING]: 'En lectura',
+  [READER_STATES.PAUSED]: 'Lectura pausada',
+  [READER_STATES.FINISHED]: 'Fin del guion',
+};
+
 function getStorage() {
   try {
     return window.localStorage;
@@ -72,7 +80,6 @@ let captureSession = null;
 
 function updateReader(text = editor.value) {
   const hasScript = Boolean(text.trim());
-  readerStatus.textContent = hasScript ? 'Guion listo' : 'Sin guion';
   display.classList.toggle('reader-display-empty', !hasScript);
   display.classList.toggle('reader-display-text', hasScript && format.value === 'text');
   content.replaceChildren(hasScript ? renderScript(document, text, format.value) : emptyMessage);
@@ -206,6 +213,7 @@ function updateCaptureUI(snapshot) {
 
 function updateReaderControls() {
   const state = reading.getState();
+  readerStatus.textContent = READER_STATUS_LABELS[state];
   toggleButton.textContent = TOGGLE_LABELS[state] ?? 'Iniciar lectura';
   toggleButton.disabled = state === READER_STATES.EMPTY || state === READER_STATES.FINISHED;
   restartButton.disabled = state === READER_STATES.EMPTY;
@@ -262,11 +270,13 @@ fileInput.addEventListener('change', async () => {
 
   fileInput.value = '';
   error.textContent = '';
+  fileInput.removeAttribute('aria-invalid');
   const result = await importScript(file);
   if (!result) return;
 
   if (result.error) {
     error.textContent = result.error;
+    fileInput.setAttribute('aria-invalid', 'true');
     return;
   }
 

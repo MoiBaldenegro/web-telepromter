@@ -13,55 +13,86 @@
         <h1>Teleprompter web</h1>
       </header>
 
-      <section class="editor" aria-labelledby="script-label">
+      <section class="editor mx-card mx-card--flat" aria-labelledby="script-label">
         <h2 id="script-label"><label for="script">Guion</label></h2>
-        <div class="editor-field">
-          <label for="script-file">Importar archivo TXT o Markdown</label>
-          <input id="script-file" type="file" accept=".txt,.md" />
-          <p id="script-error" role="status"></p>
+        <div class="editor-tools">
+          <div class="mx-field">
+            <label class="mx-field__label" for="script-file">Importar TXT o Markdown</label>
+            <input class="mx-input" id="script-file" type="file" accept=".txt,.md" aria-describedby="script-error" />
+            <p class="mx-field__error" id="script-error" role="status"></p>
+          </div>
+          <div class="mx-field">
+            <label class="mx-field__label" for="script-format">Formato del guion</label>
+            <select class="mx-input mx-select" id="script-format">
+              <option value="markdown">Markdown</option>
+              <option value="text">Texto plano</option>
+            </select>
+          </div>
         </div>
-        <div class="editor-field">
-          <label for="script-format">Formato del guion</label>
-          <select id="script-format">
-            <option value="markdown">Markdown</option>
-            <option value="text">Texto plano</option>
-          </select>
-        </div>
-        <textarea id="script" placeholder="Pega o escribe tu guion aquí"></textarea>
+        <textarea class="mx-input" id="script" placeholder="Pega o escribe tu guion aquí"></textarea>
       </section>
 
-      <section class="reader" aria-labelledby="reader-label">
+      <section class="reader mx-card mx-card--flat" aria-labelledby="reader-label">
         <header class="reader-header">
           <h2 id="reader-label">Visor de lectura</h2>
-          <p class="reader-status">Sin guion</p>
+          <p class="reader-status mx-chip" role="status">Sin guion</p>
         </header>
+
+        <div class="reader-controls" role="group" aria-label="Controles de lectura">
+          <button class="mx-button mx-button--accent" id="reader-toggle" type="button" disabled>Iniciar lectura</button>
+          <button class="mx-button" id="reader-restart" type="button" disabled>Volver al inicio</button>
+          <button class="mx-button" id="fullscreen-button" type="button" aria-pressed="false">Entrar en pantalla completa</button>
+        </div>
+
+        <div class="reader-display reader-display-empty" tabindex="0" role="region" aria-labelledby="reader-label">
+          <div class="reader-content">
+            <p>El guion aparecerá aquí.</p>
+          </div>
+        </div>
+
+        <section class="capture-panel" aria-labelledby="capture-label">
+          <div class="capture-heading">
+            <h3 id="capture-label">Grabación</h3>
+            <p id="capture-timer" class="capture-timer mx-chip" role="timer" aria-live="off">00:00</p>
+            <p id="capture-status" class="mx-status" role="status">Listo para grabar.</p>
+          </div>
+          <div class="capture-controls">
+            <button class="mx-button mx-button--surface" id="capture-toggle" type="button" disabled>Grabar</button>
+            <a class="mx-button" id="capture-download" download hidden>Descargar toma</a>
+          </div>
+          <video id="capture-preview" class="capture-preview" controls playsinline hidden></video>
+        </section>
 
         <section class="reader-preferences" aria-labelledby="preferences-label">
           <h3 id="preferences-label">Preferencias de lectura</h3>
           <div class="preference-grid">
-            <label class="preference-field" for="pref-speed">
-              Velocidad <output id="pref-speed-value" for="pref-speed">40 px/s</output>
+            <div class="mx-field preference-field">
+              <label class="mx-field__label" for="pref-speed">Velocidad</label>
+              <output id="pref-speed-value" for="pref-speed">40 px/s</output>
               <input id="pref-speed" type="range" min="5" max="300" step="5" value="40" />
-            </label>
-            <label class="preference-field" for="pref-size">
-              Tamaño <output id="pref-size-value" for="pref-size">1.375 rem</output>
+            </div>
+            <div class="mx-field preference-field">
+              <label class="mx-field__label" for="pref-size">Tamaño</label>
+              <output id="pref-size-value" for="pref-size">1.375 rem</output>
               <input id="pref-size" type="range" min="1" max="5" step="0.125" value="1.375" />
-            </label>
-            <label class="preference-field" for="pref-line-height">
-              Interlineado <output id="pref-line-height-value" for="pref-line-height">1.5</output>
+            </div>
+            <div class="mx-field preference-field">
+              <label class="mx-field__label" for="pref-line-height">Interlineado</label>
+              <output id="pref-line-height-value" for="pref-line-height">1.5</output>
               <input id="pref-line-height" type="range" min="1" max="3" step="0.1" value="1.5" />
-            </label>
-            <label class="preference-field" for="pref-width">
-              Ancho <output id="pref-width-value" for="pref-width">100 %</output>
+            </div>
+            <div class="mx-field preference-field">
+              <label class="mx-field__label" for="pref-width">Ancho</label>
+              <output id="pref-width-value" for="pref-width">100 %</output>
               <input id="pref-width" type="range" min="40" max="100" step="5" value="100" />
-            </label>
-            <label class="preference-field" for="pref-theme">
-              Fondo
-              <select id="pref-theme">
+            </div>
+            <div class="mx-field preference-theme">
+              <label class="mx-field__label" for="pref-theme">Fondo</label>
+              <select class="mx-input mx-select" id="pref-theme">
                 <option value="dark">Oscuro</option>
                 <option value="light">Claro</option>
               </select>
-            </label>
+            </div>
             <label class="preference-check" for="pref-mirror">
               <input id="pref-mirror" type="checkbox" />
               Espejo
@@ -69,28 +100,7 @@
           </div>
         </section>
 
-        <div class="reader-display" tabindex="0" role="region" aria-labelledby="reader-label">
-          <div class="reader-content">
-            <p>El guion aparecerá aquí.</p>
-          </div>
-        </div>
-
-        <div class="reader-controls">
-          <button id="reader-toggle" type="button" disabled>Iniciar lectura</button>
-          <button id="reader-restart" type="button" disabled>Volver al inicio</button>
-          <button id="capture-toggle" type="button" disabled>Grabar</button>
-          <a id="capture-download" class="capture-download" download hidden>Descargar toma</a>
-          <button id="fullscreen-button" type="button" aria-pressed="false">Entrar en pantalla completa</button>
-        </div>
-
-        <div class="capture-panel" aria-labelledby="capture-label">
-          <h3 id="capture-label">Grabación</h3>
-          <p id="capture-status" class="capture-status" role="status">Listo para grabar.</p>
-          <p id="capture-timer" class="capture-timer" role="timer" aria-live="off">00:00</p>
-          <video id="capture-preview" class="capture-preview" controls playsinline hidden></video>
-        </div>
-
-        <p id="preferences-status" role="status"></p>
+        <p class="mx-field__error" id="preferences-status" role="status"></p>
       </section>
     </main>
   </body>
