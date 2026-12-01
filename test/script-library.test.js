@@ -90,8 +90,12 @@ test('la migración conserva el estado al editar y aísla los guiones por cuenta
     await assert.rejects(db.query('select * from public.scripts'), { code: '42501' });
 
     await authenticate(alice);
-    await db.query(insert, [id, 'Primera versión']);
-    assert.deepEqual((await db.query('select user_id, status from public.scripts')).rows, [{ user_id: alice, status: 'pending' }]);
+    const created = await db.query(
+      'insert into public.scripts (id, title, body, format) values ($1, $2, $3, $4) returning id, status',
+      [id, 'Título', 'Primera versión', 'text'],
+    );
+    assert.deepEqual(created.rows, [{ id, status: 'pending' }]);
+    assert.deepEqual((await db.query('select user_id from public.scripts')).rows, [{ user_id: alice }]);
     await db.query("update public.scripts set status = 'recorded' where id = $1", [id]);
     await db.query(insert, [id, 'Segunda versión']);
     assert.deepEqual((await db.query('select body, status from public.scripts')).rows, [{ body: 'Segunda versión', status: 'recorded' }]);

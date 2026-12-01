@@ -15,6 +15,25 @@ Para activar la biblioteca:
 3. En el archivo `.env` de la raíz, añade `VITE_SUPABASE_URL` con la URL HTTPS del proyecto y `VITE_SUPABASE_PUBLISHABLE_KEY` con su clave `sb_publishable_…`. Reinicia Vite o vuelve a compilar después de cambiar los valores. Ambas variables son públicas en el sitio compilado. [Claves de API de Supabase](https://supabase.com/docs/guides/getting-started/api-keys)
 4. Para GitHub Pages, configura ambas variables del mismo nombre en **Settings → Secrets and variables → Actions → Variables**, y ejecuta el workflow de despliegue.
 
+## Insertar guiones con MCP
+
+El servidor MCP se ejecuta localmente mediante `stdio`. Después de ejecutar `npm ci` y configurar la biblioteca, añade `MCP_SUPABASE_EMAIL` y `MCP_SUPABASE_PASSWORD` al archivo `.env` de la raíz. Usa la misma cuenta de Supabase Auth con la que abres **Guiones guardados** en la web. El servidor también admite esas variables y las dos variables `VITE_SUPABASE_*` desde el entorno del proceso.
+
+Configura tu cliente MCP para ejecutar `node` con la ruta absoluta a `scripts/mcp-server.mjs` como argumento. Por ejemplo, para un cliente que use `mcpServers`:
+
+```json
+{
+  "mcpServers": {
+    "web-teleprompter": {
+      "command": "node",
+      "args": ["C:/ruta/al/web-telepromter/scripts/mcp-server.mjs"]
+    }
+  }
+}
+```
+
+La herramienta `insert_script` recibe `title` (hasta 120 caracteres), `body` (el contenido) y `format` (`markdown` por omisión o `text`). Por ejemplo, envía `{"title":"Presentación","body":"# Inicio\n\nBienvenida al canal."}`. Cada llamada exitosa crea un guion y devuelve su UUID en `id` y el estado `pending`. Pulsa **Actualizar lista** en la biblioteca web para encontrarlo en **Pendientes**.
+
 ## Requisitos
 
 - Node.js 22.12.0 o posterior y el npm incluido con Node.js.
@@ -29,6 +48,7 @@ Para activar la biblioteca:
 | `npm run dev` | Sirve la aplicación en desarrollo. |
 | `npm run build` | Genera la distribución estática en `dist/`. |
 | `npm run preview` | Sirve la distribución localmente después de compilarla (por omisión en `http://localhost:4173`). |
+| `npm run mcp` | Arranca el servidor MCP en la terminal. Para conectarlo a un cliente, usa el comando `node` del ejemplo. |
 | `npm run verify:e2e` | Sirve una compilación temporal y ejecuta V1–V4 con medios simulados y el flujo de la biblioteca con respuestas de prueba en Chrome y Edge. |
 
 Para revisar la pantalla, abre en Chrome o Edge la dirección de `localhost` que imprime Vite. Debes ver el título «Teleprompter web», el área «Guion» y el «Visor de lectura» sin errores en la consola. Pulsa Ctrl+C en la terminal para detener el servidor.

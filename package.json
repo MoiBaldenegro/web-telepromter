@@ -11,7 +11,8 @@
     "test": "node --test",
     "build": "vite build",
     "preview": "vite preview",
-    "verify:e2e": "node scripts/verify-e2e.mjs"
+    "verify:e2e": "node scripts/verify-e2e.mjs",
+    "mcp": "node scripts/mcp-server.mjs"
   },
   "devDependencies": {
     "@electric-sql/pglite": "0.6.1",
@@ -19,7 +20,9 @@
     "vite": "8.4.0"
   },
   "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2",
     "@supabase/supabase-js": "2.120.0",
-    "markdown-it": "15.0.3"
+    "markdown-it": "15.0.3",
+    "zod": "4.6.7"
   }
 }

@@ -24,6 +24,10 @@ export function createScriptLibrary(client) {
       return unwrap(await scripts().select('id,title,body,format').eq('id', id).single());
     },
 
+    async insert({ id, title, body, format }) {
+      return unwrap(await scripts().insert({ id, title, body, format }).select('id,status').single());
+    },
+
     async save({ id, title, body, format }) {
       // Keep the same ID on retry and leave status out of content updates.
       unwrap(await scripts().upsert({ id, title, body, format }, { defaultToNull: false }));
