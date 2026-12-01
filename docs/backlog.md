@@ -1,24 +1,19 @@
 # Backlog del MVP
 
-## Trabajo pendiente (issue #24)
+## Estado del MVP en la revisión #26
 
-### B12 · Habilitar Reanudar al reducir la ventana después del fin del guion
+El backlog de construcción está vacío. B12, el último bug registrado, quedó corregido en #25.
 
-`p2` · `bug` · Constructor · Originado en #24.
-
-- Reproducción en Chrome y Edge de escritorio. Con el visor a 1280 × 900 y los ajustes predeterminados, pegar nueve líneas iguales de texto plano («Un guion corto para probar la lectura.»), iniciar y esperar a Fin del guion. Reducir la altura de la ventana a 780 px sin cambiar el ancho ni los ajustes. El desplazamiento se queda en 112 px, el límite crece a 165 px y el botón sigue deshabilitado.
-- Al quedar recorrido después del cambio de tamaño, conservar la posición visible, pasar a Lectura pausada y habilitar Reanudar lectura antes de cualquier desplazamiento manual. Reanudar con el botón o con Espacio desde el visor y volver a Fin del guion al alcanzar el nuevo fondo. Si el visor sigue al fondo después del cambio de tamaño, conservar Fin del guion. Agregar una regresión e2e en Chrome y Edge y comprobar `npm test` y `npm run verify:e2e`, incluidos los ajustes de B11.
-
-### Checklist production-ready (issue #24, 2026-12-01)
+### Checklist production-ready (2026-12-01)
 
 | Condición | Estado |
 | --- | --- |
-| Alcance del MVP | Importación y edición del guion, preferencias, control de lectura, grabación, descarga y recuperación implementados. V3 de cinco minutos y V4 con dispositivos físicos siguen pendientes de evidencia. |
-| Pruebas | `npm test` 96/96 y `npm run build` correctos. `npm run verify:e2e` pasó V1–V4 con medios simulados, las comprobaciones MXVI y las regresiones B10 y B11 en Chrome 158.0.8127.37 y Edge 158.0.4370.45. |
+| Alcance del MVP | Importación y edición del guion, preferencias, control de lectura, grabación, descarga y recuperación implementados. |
+| Pruebas | `npm test` 96/96 y `npm run build` correctos. `npm run verify:e2e` pasó V1–V4 con medios simulados, las comprobaciones MXVI y las regresiones B10–B12 en Chrome 158.0.8127.37 y Edge 158.0.4370.45. |
 | README | Incluye instalación, ejecución y pruebas. |
-| Bugs conocidos e issues p0 | B12 reproducido en Chrome y Edge. El backlog recibido para #24 estaba vacío y no incluía issues p0. |
+| Bugs conocidos e issues p0 | Ninguno identificado en la revisión ni en el backlog recibido para #26. |
 
-`productionReady=false` por B12. El procedimiento manual existente cubre la verificación con dispositivos físicos. [Visión del producto](vision.md) · [Procedimiento manual](verification.md#validación-manual-pendiente-requiere-una-persona)
+`productionReady=true` según el checklist de #26. La aceptación con cámara y micrófono físicos sigue pendiente de evidencia para V3 (toma de cinco minutos) y V4. [Visión del producto](vision.md) · [Procedimiento manual](verification.md#validación-manual-pendiente-requiere-una-persona)
 
 ## Historial de implementación
 
@@ -26,6 +21,7 @@ B01–B09 están implementadas. El e2e versionado, la CI, la documentación HTTP
 
 - B10 (#22). Pulsar Grabar invalida importaciones pendientes. El e2e comprueba resoluciones tardías de éxito y error durante la solicitud de permisos, la toma y después de finalizar, además de una selección nueva.
 - B11 (#23). Un cambio de ajuste que amplía el recorrido desde Fin del guion habilita Reanudar lectura. Las pruebas cubren la posición, la reanudación y el regreso al estado final.
+- B12 (#25). Reducir la ventana de 1280 × 900 a 1280 × 780 después de finalizar nueve líneas con los ajustes predeterminados conserva la posición y habilita Reanudar lectura si queda recorrido. El e2e comprueba el botón, Espacio y que el visor conserve Fin del guion al ampliar la ventana si sigue al fondo.
 
 ## B01 — Esqueleto estático y pruebas
 

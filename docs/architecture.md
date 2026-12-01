@@ -31,7 +31,7 @@ npm run build
 npm run verify:e2e
 ```
 
-`npm run verify:e2e` compila y comprueba V1–V4 con medios simulados, el diseño MXVI y las regresiones B10 y B11. Requiere Chrome y Edge instalados y cierra su servidor y sus perfiles al terminar. Para una prueba manual de la distribución, ejecuta `npm run preview` después de compilar y cierra el servidor con Ctrl+C. La CI ejecuta instalación, pruebas, compilación y e2e en Windows con Node 22.x. [Procedimiento de aceptación](verification.md)
+`npm run verify:e2e` compila y comprueba V1–V4 con medios simulados, el diseño MXVI y las regresiones B10–B12. Requiere Chrome y Edge instalados y cierra su servidor y sus perfiles al terminar. Para una prueba manual de la distribución, ejecuta `npm run preview` después de compilar y cierra el servidor con Ctrl+C. La CI ejecuta instalación, pruebas, compilación y e2e en Windows con Node 22.x. [Procedimiento de aceptación](verification.md)
 
 ## Flujo de datos
 
@@ -54,7 +54,7 @@ npm run verify:e2e
 | Preparado | Guion disponible al inicio. Iniciar lleva a Avanzando. Desplazarse manualmente cambia la posición y deja la lectura pausada si se aparta del inicio. |
 | Avanzando | Un solo `requestAnimationFrame` integra velocidad en píxeles por segundo y tiempo transcurrido, conserva fracciones y limita saltos tras ocultar la pestaña. Lee el cambio de velocidad en el siguiente cuadro. El desplazamiento manual reposiciona el avance. Pausar cancela el cuadro y conserva posición. Al alcanzar el fondo pasa a Finalizado. |
 | Pausado | Reanudar continúa desde la posición visible. Volver al inicio lleva a Preparado y cancela cualquier avance. |
-| Finalizado | Se cancela la animación. Volver al inicio lleva a Preparado. Desplazarse hacia arriba vuelve a Pausado. Si un ajuste de lectura o un cambio de pantalla completa amplía el recorrido y queda texto por leer, el controlador pasa a Pausado y espera una acción. Para un guion que cabe completo, iniciar lleva a Finalizado. |
+| Finalizado | Se cancela la animación. Volver al inicio lleva a Preparado. Desplazarse hacia arriba vuelve a Pausado. Si un ajuste de lectura, un cambio de pantalla completa o un cambio de tamaño de ventana amplía el recorrido y queda texto por leer, el controlador conserva la posición anterior, pasa a Pausado y espera una acción. Si el visor sigue al fondo, conserva el estado Finalizado. Para un guion que cabe completo, iniciar lleva a Finalizado. |
 
 El control visible y la barra espaciadora usan la misma acción de reproducción. La tecla solo se intercepta cuando la acción procede, fuera de campos editables y controles interactivos, y se ignoran repeticiones de tecla. El espejo afecta al contenido del visor. El desplazamiento sigue disponible en pantalla completa.
 
@@ -79,9 +79,9 @@ Consultar `MediaRecorder.isTypeSupported()` cuando esté disponible. Probar en o
 
 Usar el MIME efectivo de los fragmentos con datos, con `recorder.mimeType` como respaldo. Asociar el tipo base `video/webm` a `.webm` y `video/mp4` a `.mp4`. Si la configuración predeterminada entrega otro tipo, conservarlo y usar su extensión cuando se reconozca el contenedor. Para tipo vacío o contenedor desconocido ofrecer la descarga sin inferir una extensión. Un archivo vacío es error. Crear una URL con `URL.createObjectURL(blob)` para un enlace de descarga con nombre fechado y revocarla al reemplazar la toma o salir de la página. Conservar la URL entre descargas de la misma toma. La prueba de cinco minutos mide el tiempo de captura y comprueba la reproducción completa con imagen y sonido. La memoria de grabación dura lo que dure la página.
 
-## Estado de implementación en la revisión #24
+## Estado de implementación en la revisión #26
 
-El flujo principal de guion, lectura, grabación y descarga está implementado. Los issues #22 y #23 corrigieron B10 y B11, respectivamente. Al cambiar un ajuste del lector, `main.js` pasa a `refreshLayout()` la posición anterior al cambio para conservarla aunque el navegador ajuste el ancla de desplazamiento. Un cambio de tamaño de la ventana puede ampliar el recorrido sin disparar esa actualización y dejar el lector finalizado con texto por recorrer. [Backlog activo](backlog.md#trabajo-pendiente-issue-24)
+El flujo de guion, lectura, grabación y descarga del MVP está implementado. Los issues #22, #23 y #25 corrigieron B10, B11 y B12. Al cambiar un ajuste, `main.js` pasa a `refreshLayout()` la posición previa al cambio. Al cambiar el tamaño de la ventana o el estado de pantalla completa, el controlador usa la posición que ya conserva. En los tres casos se recalcula el recorrido de un guion finalizado aunque el navegador haya ajustado el ancla de desplazamiento. [Backlog y checklist de producción](backlog.md#estado-del-mvp-en-la-revisión-26)
 
 ### Publicación en GitHub Pages (B09, implementado)
 

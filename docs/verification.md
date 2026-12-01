@@ -4,11 +4,10 @@ Issue #10 · B08 de [backlog.md](backlog.md). Validación de la distribución es
 
 ## Estado
 
-- **Revisión #24 (2026-12-01):** `npm test` (96/96), `npm run build` y `npm run verify:e2e` pasaron. El e2e verificó V1–V4 con medios simulados, MXVI, B10 y B11 en Chrome 158.0.8127.37 y Edge 158.0.4370.45. Una prueba adicional de cambio de tamaño reprodujo B12 en ambos navegadores. [Reproducción y criterios de aceptación](backlog.md#trabajo-pendiente-issue-24)
+- **Revisión #26 (2026-12-01).** Pasaron `npm test` (96/96), `npm run build` y `npm run verify:e2e`. El e2e verificó V1–V4 con medios simulados, MXVI y las regresiones B10–B12 en Chrome 158.0.8127.37 y Edge 158.0.4370.45. [Checklist de producción](backlog.md#estado-del-mvp-en-la-revisión-26)
 - **Automatizado (medios simulados):** V1, V2a, V2b, V3 y V4 pasan en Chrome y Edge sobre la distribución de `npm run preview`; la repetición está versionada en `npm run verify:e2e`. V3 y V4 usan los medios de prueba de Chromium, no cámara ni micrófono reales.
 - **Pendiente de una persona:** la toma real de cinco minutos con cámara y micrófono físicos, hablar y aparecer en cámara, y el bloqueo de permisos desde la interfaz del sitio (V3 y V4). Es el único paso que no puede hacer un agente sin una persona y dispositivos reales.
-- **MVP:** todavía **no** se da por validado; falta completar la sección «Validación manual pendiente» y volver a registrar aquí el resultado.
-- **Repetición del agente (2026-11-30):** sobre un `npm ci` limpio, `npm test` (85/85) y `npm run build` volvieron a pasar, y V1–V4 con medios simulados se repitieron en Chrome 158.0.8127.37 y Edge 158.0.4370.45 con resultado correcto. La persona mantenedora confirmó que hará la validación con dispositivos reales después; por eso el MVP sigue sin marcarse como validado.
+- **Validación manual.** El checklist de #26 está completo. La aceptación con dispositivos reales sigue pendiente de los resultados de la sección «Validación manual pendiente».
 
 ## Entorno
 
@@ -115,8 +114,8 @@ Completar en Chrome y en Edge con cámara y micrófono reales, y anotar el resul
 3. **Repetición.** Repetir una toma corta con el mismo guion y ajustes; detenerla mientras avanza el texto y confirmar que el avance se pausa y que se descarga la nueva toma.
 4. **V4 desde la interfaz.** Bloquear cámara o micrófono en los permisos del sitio y pulsar Grabar; confirmar mensaje, guion y ajustes intactos y lectura operativa. Restablecer el permiso y completar una toma corta.
 5. **V4 dispositivo ausente.** En DevTools ejecutar `Object.defineProperty(navigator.mediaDevices, 'getUserMedia', { configurable: true, value: async () => { throw new DOMException('Dispositivo de prueba ausente', 'NotFoundError'); } })`, confirmar el mensaje y que la lectura sigue disponible. Luego `delete navigator.mediaDevices.getUserMedia` y grabar, detener y descargar con los dispositivos reales.
-6. Registrar navegador, versión de Windows, fecha, resultados y cualquier fallo con pasos de reproducción. Solo entonces marcar el MVP como validado.
+6. Registrar navegador, versión de Windows, fecha, resultados y cualquier fallo con pasos de reproducción. Registrar el resultado de la aceptación manual para ambos navegadores.
 
 ## Fallos observados
 
-La corrida automatizada con medios simulados pasó. La revisión #24 registró B12 al cambiar el tamaño de la ventana después de finalizar la lectura. La validación con dispositivos reales y la toma de cinco minutos siguen pendientes de una persona. [B12 en el backlog activo](backlog.md#trabajo-pendiente-issue-24)
+La revisión #24 reprodujo B12 al cambiar el tamaño de la ventana después de finalizar la lectura. El issue #25 lo corrigió y la regresión pasó en ambos navegadores en la revisión #26. [Historial de implementación](backlog.md#historial-de-implementación)
