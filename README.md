@@ -1,6 +1,6 @@
 # Teleprompter web
 
-Aplicación web estática en español para leer un guion mientras se graba una toma. El esqueleto inicial muestra el área del guion, el visor vacío y los controles deshabilitados.
+Aplicación web estática en español para leer un guion mientras se graba una toma con la cámara y el micrófono. Incluye importación de `.txt` y `.md`, ajustes de lectura, control de avance, grabación con `MediaRecorder` y descarga local del video.
 
 ## Requisitos
 

@@ -1,7 +1,7 @@
 # Handoff
 
-- Issue #11 (planificación): revisé el estado del producto contra `docs/vision.md`. El alcance del MVP (B01–B08) está implementado y coincide con `docs/architecture.md`. Re-ejecuté `npm test` (85/85 en verde) y `npm run build` (ok, Vite 8.4.0) sobre el proyecto; ambos pasan.
-- Actualicé `docs/backlog.md` (sección «Estado de implementación y lo que falta») y `docs/architecture.md` (sección «Estado de implementación»). No toqué código de producto.
-- El único bloqueante para declarar el MVP validado es la validación con cámara y micrófono reales (toma de 5 min de V3 y V4 con bloqueo de permisos real) en Chrome y Edge de Windows; es humano-only. Por eso `productionReady` queda en `false` y el resultado de esta corrida es `needs-human`.
-- Siguiente paso concreto (persona): ejecutar `npm run preview`, completar en Chrome y Edge la sección «Validación manual pendiente» de `docs/verification.md` y registrar resultados; luego marcar el MVP como validado.
-- Mejoras no bloqueantes propuestas en `result.json` (nextIssues): verificación e2e versionada con `npm run verify:e2e`, corregir la intro de `README.md` y CI de GitHub Actions.
+- Issue #11 (planificación, continuación 2026-12-01). El humano respondió «Adelante, continúa» tras la petición de validación con dispositivos reales.
+- Re-verifiqué sobre el proyecto: `npm test` 85/85 en verde y `npm run build` ok (Vite 8.4.0, 31 módulos). El alcance del MVP (B01–B08) sigue completo y coincide con `docs/architecture.md`.
+- Corregí la introducción desactualizada de `README.md` (ya describe la app completa, no «el esqueleto inicial»). Actualicé `docs/backlog.md` (estado y trabajo siguiente). No toqué código de producto.
+- `productionReady` sigue en `false`: la validación con cámara y micrófono reales (toma de 5 min de V3 y V4 con bloqueo real de permisos) es humano-only y aún no está registrada en `docs/verification.md`.
+- Siguiente paso: una persona ejecuta `npm run preview` y completa la «Validación manual pendiente» de `docs/verification.md` en Chrome y Edge; luego se marca el MVP como validado. En paralelo la fábrica puede crear los issues constructor propuestos (e2e versionado, CI y docs de despliegue).

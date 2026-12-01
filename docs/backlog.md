@@ -102,15 +102,15 @@ Ejecutar cada caso por separado en Chrome y Edge de escritorio con un perfil de 
 
 ## Estado de implementación y lo que falta
 
-Actualizado por el issue #11 (planificación) el 2026-11-30.
+Revisado por el issue #11 (planificación) el 2026-11-30 y continuado el 2026-12-01 tras la confirmación humana («Adelante, continúa»).
 
-- `B01`–`B08`: **completadas**. Los módulos `src/script.js`, `preferences.js`, `reader.js`, `devices.js`, `capture.js`, `download.js`, `session.js` y su integración en `src/main.js` cubren el alcance de [la visión](vision.md). `npm test` (85/85) y `npm run build` terminan correctamente (verificado de nuevo en esta corrida). V1–V4 pasan de forma automatizada con medios simulados en Chrome y Edge (ver [verification.md](verification.md)).
+- `B01`–`B08`: **completadas**. Los módulos `src/script.js`, `preferences.js`, `reader.js`, `devices.js`, `capture.js`, `download.js`, `session.js` y su integración en `src/main.js` cubren el alcance de [la visión](vision.md). `npm test` (85/85) y `npm run build` terminan correctamente (re-verificado el 2026-12-01). V1–V4 pasan de forma automatizada con medios simulados en Chrome y Edge (ver [verification.md](verification.md)).
 - **Bloqueante para cerrar el MVP (requiere una persona):** completar la validación con cámara y micrófono reales en Chrome y Edge de escritorio en Windows: la toma de cinco minutos de V3 (grabar, detener, descargar y reproducir con imagen y sonido) y V4 con bloqueo real de permisos. Registrar el resultado en la tabla de [verification.md](verification.md). Es el único paso que no puede ejecutar un agente.
 
-### Mejoras pendientes (no bloquean el MVP)
+### Trabajo siguiente (issues de construcción)
 
-Ordenadas por valor; cada una cabe en una sesión de construcción.
+El 2026-12-01 se corrigió la introducción desactualizada de `README.md` (ya describe la aplicación completa, no «el esqueleto inicial»). Los pendientes no bloqueantes restantes se proponen como issues de construcción con referencia a este issue #11:
 
-1. `p1` · Hacer reproducible la verificación de extremo a extremo dentro del repositorio: hoy el script Playwright vive en `.factory/outbox/` (ignorado por git). Añadir un script versionado (`npm run verify:e2e`) que levante `vite preview`, ejecute V1–V4 con medios simulados en Chrome/Edge y falle con código distinto de cero si algo no cumple.
-2. `p2` · Corregir la introducción desactualizada de `README.md` (aún describe «el esqueleto inicial» con «controles deshabilitados»; la aplicación está completa).
-3. `p2` · Añadir CI (GitHub Actions) que ejecute `npm ci`, `npm test` y `npm run build` en cada push y pull request.
+1. `p1` · `chore` · Hacer reproducible la verificación de extremo a extremo dentro del repositorio: hoy el script Playwright vive en `.factory/outbox/` (ignorado por git). Añadir `npm run verify:e2e` versionado que compile, levante `vite preview`, ejecute V1–V4 con medios simulados en Chrome y Edge y falle con código distinto de cero si algo no cumple.
+2. `p2` · `chore` · Añadir CI (GitHub Actions) que ejecute `npm ci`, `npm test` y `npm run build` en cada push y pull request.
+3. `p3` · `docs` · Documentar el despliegue estático por HTTPS de `dist/`, recordando que `getUserMedia` y `MediaRecorder` solo funcionan en origen seguro.
