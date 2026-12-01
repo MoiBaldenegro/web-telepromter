@@ -134,6 +134,7 @@ const fullscreen = createFullscreenController({
   onChange(active) {
     updateFullscreenButton(active);
     preferences = normalizePreferences({ ...preferences, fullscreen: active });
+    reading.refreshLayout();
     persistPreferences();
   },
 });
@@ -229,8 +230,10 @@ if (stored.error) preferencesStatus.textContent = stored.error;
 
 for (const control of Object.values(controls)) {
   control.addEventListener('input', () => {
+    const previousPosition = display.scrollTop;
     preferences = normalizePreferences({ ...preferences, ...readControls() });
     applyPreferences(reader, preferences);
+    reading.refreshLayout(previousPosition);
     syncOutputs();
     persistPreferences();
   });

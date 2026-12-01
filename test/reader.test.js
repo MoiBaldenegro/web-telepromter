@@ -61,6 +61,7 @@ function createViewport({ maxScroll = 1000, scrollTop = 0 } = {}) {
     },
     setMaxScroll(value) {
       this.maxScroll = value;
+      this.setScrollTop(this.scrollTop);
     },
     addScrollListener(listener) {
       listeners.add(listener);
@@ -321,6 +322,45 @@ test('un guion que cabe completo pasa a finalizado al iniciar', () => {
   controller.setAvailable(true);
   assert.equal(controller.play(), true);
   assert.equal(controller.getState(), READER_STATES.FINISHED);
+  assert.equal(clock.pendingCount(), 0);
+});
+
+test('ampliar un guion finalizado permite reanudar desde la posición visible', () => {
+  const { controller, clock, viewport } = createHarness({ speed: 100, maxScroll: 20 });
+  controller.setAvailable(true);
+  controller.play();
+  clock.advance(200);
+  assert.equal(controller.getState(), READER_STATES.FINISHED);
+
+  const previousPosition = viewport.scrollTop;
+  viewport.setMaxScroll(60);
+  viewport.setScrollTop(24);
+  controller.refreshLayout(previousPosition);
+  assert.equal(controller.getState(), READER_STATES.PAUSED);
+  assert.equal(viewport.scrollTop, 20);
+  assert.equal(controller.getPosition(), 20);
+  assert.equal(clock.pendingCount(), 0);
+
+  controller.toggle();
+  clock.advance(100);
+  assert.equal(viewport.scrollTop, 30);
+  clock.advance(300);
+  assert.equal(controller.getState(), READER_STATES.FINISHED);
+  assert.equal(viewport.scrollTop, 60);
+});
+
+test('un ajuste que mantiene el visor al fondo conserva el estado finalizado', () => {
+  const { controller, clock, viewport } = createHarness({ speed: 100, maxScroll: 20 });
+  controller.setAvailable(true);
+  controller.play();
+  clock.advance(200);
+  assert.equal(controller.getState(), READER_STATES.FINISHED);
+
+  viewport.setMaxScroll(10);
+  controller.refreshLayout();
+  assert.equal(controller.getState(), READER_STATES.FINISHED);
+  assert.equal(controller.getPosition(), 10);
+  assert.equal(viewport.scrollTop, 10);
   assert.equal(clock.pendingCount(), 0);
 });
 

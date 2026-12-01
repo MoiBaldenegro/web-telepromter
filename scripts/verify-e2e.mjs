@@ -381,6 +381,52 @@ async function runV2b(page, base) {
   return 'velocidad en corrida, Espacio, desplazamiento manual, reinicio y final al fondo';
 }
 
+async function runB11(page, base) {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto(base);
+  await page.evaluate((key) => localStorage.removeItem(key), storageKey);
+  await page.reload();
+  await page.evaluate(() => document.fonts.ready);
+  await page.locator('#script-format').selectOption('text');
+  await page.locator('#script').fill('Línea 1\nLínea 2\nLínea 3\nLínea 4\nLínea 5\nLínea 6');
+
+  const toggle = page.locator('#reader-toggle');
+  await toggle.click();
+  await waitReader(page, 'finished');
+  await setRange(page, '#pref-speed', 100);
+  assert.equal(await readerState(page), 'finished');
+  assert.equal(await toggle.isDisabled(), true);
+
+  for (const { selector, value, useSpace } of [
+    { selector: '#pref-size', value: 5, useSpace: false },
+    { selector: '#pref-line-height', value: 2, useSpace: true },
+  ]) {
+    const previousBottom = await scrollTop(page);
+    assert.equal(previousBottom, await maxScroll(page));
+    await setRange(page, selector, value);
+    assert.ok((await maxScroll(page)) > previousBottom, 'el ajuste deja texto por recorrer');
+    assert.equal(await readerState(page), 'paused');
+    assert.equal(await toggle.textContent(), 'Reanudar lectura');
+    assert.equal(await toggle.isEnabled(), true);
+    await page.waitForTimeout(200);
+    assert.equal(await scrollTop(page), previousBottom, 'el ajuste conserva la posición sin avanzar');
+
+    if (useSpace) {
+      await page.locator('.reader-display').focus();
+      await page.keyboard.press('Space');
+    } else {
+      await toggle.click();
+    }
+    await waitReader(page, 'running');
+    assert.ok((await scrollTop(page)) >= previousBottom, 'reanuda desde la posición visible');
+    await waitReader(page, 'finished');
+    assert.equal(await scrollTop(page), await maxScroll(page));
+    assert.equal(await toggle.isDisabled(), true);
+  }
+
+  return 'Reanudar con el botón y Espacio tras ampliar el guion; final en el nuevo fondo';
+}
+
 async function readMedia(page, href) {
   return page.evaluate(async (url) => {
     const response = await fetch(url);
@@ -714,8 +760,9 @@ try {
       entry.B10 = await runB10(page, base);
       entry.V2a = await runV2a(page, base);
       entry.V2b = await runV2b(page, base);
+      entry.B11 = await runB11(page, base);
       entry.V3V4 = await runV3V4(page, base);
-      console.log(`${channel} ${entry.version} · V1–V4 y B10 aprobados`);
+      console.log(`${channel} ${entry.version} · V1–V4, B10 y B11 aprobados`);
     } finally {
       await browserContext.close();
       browserContext = undefined;

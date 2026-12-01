@@ -240,6 +240,18 @@ export function createReaderController({
     emit();
   }
 
+  function refreshLayout(previousPosition = position) {
+    if (destroyed || state !== READER_STATES.FINISHED) return;
+
+    const limit = maxScroll();
+    position = Math.min(previousPosition, limit);
+    applyPosition();
+    if (position < limit) {
+      state = READER_STATES.PAUSED;
+      emit();
+    }
+  }
+
   function onScroll() {
     if (destroyed) return;
 
@@ -313,6 +325,7 @@ export function createReaderController({
     toggle,
     reset,
     setAvailable,
+    refreshLayout,
     destroy,
   };
 }
