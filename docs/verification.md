@@ -4,7 +4,7 @@ Issue #10 · B08 de [backlog.md](backlog.md). Validación de la distribución es
 
 ## Estado
 
-- **Automatizado (medios simulados):** V1, V2a, V2b, V3 y V4 pasan en Chrome y Edge sobre la distribución de `npm run preview`. V3 y V4 usan los medios de prueba de Chromium, no cámara ni micrófono reales.
+- **Automatizado (medios simulados):** V1, V2a, V2b, V3 y V4 pasan en Chrome y Edge sobre la distribución de `npm run preview`; la repetición está versionada en `npm run verify:e2e`. V3 y V4 usan los medios de prueba de Chromium, no cámara ni micrófono reales.
 - **Pendiente de una persona:** la toma real de cinco minutos con cámara y micrófono físicos, hablar y aparecer en cámara, y el bloqueo de permisos desde la interfaz del sitio (V3 y V4). Es el único paso que no puede hacer un agente sin una persona y dispositivos reales.
 - **MVP:** todavía **no** se da por validado; falta completar la sección «Validación manual pendiente» y volver a registrar aquí el resultado.
 - **Repetición del agente (2026-11-30):** sobre un `npm ci` limpio, `npm test` (85/85) y `npm run build` volvieron a pasar, y V1–V4 con medios simulados se repitieron en Chrome 158.0.8127.37 y Edge 158.0.4370.45 con resultado correcto. La persona mantenedora confirmó que hará la validación con dispositivos reales después; por eso el MVP sigue sin marcarse como validado.
@@ -32,6 +32,7 @@ Ejecutados desde un clon limpio, en este orden:
 | `npm test` | Correcto. 85 pruebas, 85 aprobadas, 0 fallidas (≈373 ms). |
 | `npm run build` | Correcto. Vite 8.4.0, 31 módulos, ≈90 ms. |
 | `npm run preview` | Sirve `dist/` en `localhost` (puerto 4173 por omisión). |
+| `npm run verify:e2e` | Compila, sirve `dist/` y ejecuta V1–V4 con medios simulados en Chrome y Edge; termina con código distinto de cero si algo falla. |
 
 Artefactos de la compilación:
 
@@ -102,7 +103,7 @@ npm run build
 npm run preview
 ```
 
-Abrir en Chrome y Edge la URL `localhost` que imprime Vite y ejecutar V1–V4 de [backlog.md](backlog.md#procedimiento-reproducible-en-windows). Para repetir la parte automatizada con medios simulados se puede lanzar Chromium con `--use-fake-device-for-media-stream --use-fake-ui-for-media-stream` sobre `vite preview`; el guion interno usado en esta corrida es `.factory/outbox/verify-b08.mjs` (ignorado por git, no forma parte de la distribución).
+Abrir en Chrome y Edge la URL `localhost` que imprime Vite y ejecutar V1–V4 de [backlog.md](backlog.md#procedimiento-reproducible-en-windows). Para repetir la parte automatizada ejecuta `npm run verify:e2e`. El script versionado `scripts/verify-e2e.mjs` compila, sirve `dist/` con `vite preview` y lanza Chromium con `--use-fake-device-for-media-stream --use-fake-ui-for-media-stream` en los canales Chrome y Edge. Cierra el servidor de preview y los perfiles temporales al terminar (con `try/finally` y un tiempo máximo) y sale con código distinto de cero si algo falla.
 
 ## Validación manual pendiente (requiere una persona)
 

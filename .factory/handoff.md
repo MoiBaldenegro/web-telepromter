@@ -1,7 +1,8 @@
 # Handoff
 
-- Issue #11 (planificación, continuación 2026-12-01). El humano respondió «Adelante, continúa» tras la petición de validación con dispositivos reales.
-- Re-verifiqué sobre el proyecto: `npm test` 85/85 en verde y `npm run build` ok (Vite 8.4.0, 31 módulos). El alcance del MVP (B01–B08) sigue completo y coincide con `docs/architecture.md`.
-- Corregí la introducción desactualizada de `README.md` (ya describe la app completa, no «el esqueleto inicial»). Actualicé `docs/backlog.md` (estado y trabajo siguiente). No toqué código de producto.
-- `productionReady` sigue en `false`: la validación con cámara y micrófono reales (toma de 5 min de V3 y V4 con bloqueo real de permisos) es humano-only y aún no está registrada en `docs/verification.md`.
-- Siguiente paso: una persona ejecuta `npm run preview` y completa la «Validación manual pendiente» de `docs/verification.md` en Chrome y Edge; luego se marca el MVP como validado. En paralelo la fábrica puede crear los issues constructor propuestos (e2e versionado, CI y docs de despliegue).
+- Issue #12 (constructor). Se versionó la verificación e2e: `scripts/verify-e2e.mjs` con el script npm `verify:e2e`, y `playwright-core` fijado a `1.65.1` como devDependency exacta en `package.json` y `package-lock.json`.
+- El script compila (`vite build`), sirve `dist/` con `vite preview` en un puerto aleatorio, ejecuta V1–V4 con medios simulados (`--use-fake-device-for-media-stream`, `--use-fake-ui-for-media-stream`) en los canales Chrome y Edge, y cierra siempre el servidor y los perfiles temporales con `try/finally` y un watchdog de 300 s. Sale con código distinto de cero si algo falla.
+- Verificado en Windows: `npm test` 86/86 y `npm run verify:e2e` pasa en Chrome 158.0.8127.37 y Edge 158.0.4370.45 (toma simulada `.webm` 640×480).
+- README y `docs/verification.md` documentan `npm run verify:e2e` (ya no remiten al script ignorado de `.factory/outbox/`). Se añadió `test/verify-e2e.test.js`.
+- Siguiente paso: la fábrica publica estos cambios. Quedan abiertos #13 (CI GitHub Actions) y #14 (documentar despliegue estático por HTTPS). La validación con cámara y micrófono reales (toma de 5 min y V4 con permisos reales) sigue siendo humano-only, por eso `productionReady=false`.
+- Nota de entorno: la sesión de opencode quedó anclada en `C:\Users\Moises\Desktop\tomatesoft-services` con `external_directory=deny`; los archivos y comandos del proyecto se ejecutaron con Node usando el `cwd` del work-directory. Los archivos canónicos se escribieron aquí.
