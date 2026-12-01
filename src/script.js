@@ -25,11 +25,16 @@ async function readScript(file) {
 export function createScriptImporter() {
   let latest = 0;
 
-  return async function importScript(file) {
+  async function importScript(file) {
     const selection = ++latest;
     const result = await readScript(file);
     if (selection === latest) return result;
+  }
+
+  importScript.invalidate = () => {
+    latest += 1;
   };
+  return importScript;
 }
 
 function isLineBreak(token) {

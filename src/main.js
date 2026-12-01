@@ -245,9 +245,9 @@ toggleButton.addEventListener('click', () => reading.toggle());
 restartButton.addEventListener('click', () => reading.reset());
 
 captureButton.addEventListener('click', async () => {
-  const phase = captureSession.getSnapshot().phase;
-  const result =
-    phase === 'recording' ? await captureSession.stop() : await captureSession.start();
+  const { canStart, canStop } = captureSession.getSnapshot();
+  if (canStart) importScript.invalidate();
+  const result = canStop ? await captureSession.stop() : await captureSession.start();
   if (result && !result.ok && result.error) {
     captureStatus.textContent = result.error;
   }

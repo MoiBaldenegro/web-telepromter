@@ -585,6 +585,103 @@ async function runV3V4(page, base) {
   };
 }
 
+async function runB10(page, base) {
+  const failures = attachErrors(page);
+  await page.goto(base, { timeout: 15_000 });
+  await page.bringToFront();
+  await page.evaluate(() => {
+    const getUserMedia = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+    navigator.mediaDevices.getUserMedia = async (constraints) => {
+      await new Promise((resolve) => { window.allowMedia = resolve; });
+      return getUserMedia(constraints);
+    };
+    const arrayBuffer = File.prototype.arrayBuffer;
+    File.prototype.arrayBuffer = function () {
+      if (this.name !== 'demorado.txt') return arrayBuffer.call(this);
+      return new Promise((resolve, reject) => {
+        window.finishImport = (outcome) => {
+          if (outcome === 'success') {
+            resolve(new TextEncoder().encode('Guion obsoleto').buffer);
+          } else {
+            reject(new DOMException('Lectura demorada', 'NotReadableError'));
+          }
+        };
+      });
+    };
+  });
+
+  const file = page.locator('#script-file');
+  const editor = page.locator('#script');
+  const capture = page.locator('#capture-toggle');
+  const original = Array.from({ length: 60 }, (_, line) => `**Línea ${line + 1}**`).join('\n\n');
+  await editor.fill(original);
+  await page.locator('#script-format').selectOption('markdown');
+  await setRange(page, '#pref-speed', 5);
+
+  const snapshot = () => page.evaluate(() => ({
+    script: document.querySelector('#script').value,
+    format: document.querySelector('#script-format').value,
+    markup: document.querySelector('.reader-content').innerHTML,
+    position: document.querySelector('.reader-display').scrollTop,
+    message: document.querySelector('#script-error').textContent,
+    invalid: document.querySelector('#script-file').getAttribute('aria-invalid'),
+  }));
+
+  async function checkLateImport(phase, outcome, before) {
+    await page.evaluate((result) => window.finishImport(result), outcome);
+    assert.deepEqual(await snapshot(), before, `Importación tardía: ${phase}, ${outcome}`);
+  }
+
+  for (const phase of ['requesting', 'recording', 'ready']) {
+    for (const outcome of ['success', 'error']) {
+      await page.locator('.reader-display').evaluate((element) => {
+        element.scrollTop = 250;
+        element.dispatchEvent(new Event('scroll'));
+      });
+      await waitReader(page, 'paused');
+      await file.setInputFiles({ name: 'demorado.txt', mimeType: 'text/plain', buffer: Buffer.from('') });
+      const before = await snapshot();
+      assert.equal(before.script, original);
+      assert.equal(before.format, 'markdown');
+      assert.ok(before.position > 0);
+      await capture.click();
+      await waitPhase(page, 'requesting');
+      if (phase === 'requesting') await checkLateImport(phase, outcome, before);
+
+      await page.evaluate(() => window.allowMedia());
+      await waitPhase(page, 'recording');
+      await waitReader(page, 'running');
+      await page.locator('#reader-toggle').click();
+      await waitReader(page, 'paused');
+      const paused = await snapshot();
+      assert.ok(paused.position >= before.position);
+      assert.deepEqual(paused, { ...before, position: paused.position });
+      if (phase === 'recording') await checkLateImport(phase, outcome, paused);
+
+      await page.waitForFunction(() => document.querySelector('#capture-timer').textContent !== '00:00');
+      await capture.click();
+      await waitPhase(page, 'ready');
+      assert.deepEqual(await snapshot(), paused);
+      if (phase === 'ready') await checkLateImport(phase, outcome, paused);
+    }
+  }
+
+  await file.setInputFiles(resolve(fixtures, 'guion.txt'));
+  const source = (await readFile(resolve(fixtures, 'guion.txt'), 'utf8')).replaceAll('\r\n', '\n');
+  await page.waitForFunction(
+    (expected) => document.querySelector('.reader-content').textContent === expected,
+    source,
+  );
+  const imported = await snapshot();
+  assert.equal(imported.script, source);
+  assert.equal(imported.format, 'text');
+  assert.equal(imported.position, 0);
+  assert.equal(imported.message, '');
+  assert.equal(imported.invalid, null);
+  assert.deepEqual(failures, []);
+  return 'éxito y error tardíos descartados durante permisos, grabación y después de finalizar; nueva importación válida';
+}
+
 try {
   await build({ root, logLevel: 'silent' });
   server = await preview({
@@ -614,10 +711,11 @@ try {
       page.setDefaultTimeout(15_000);
       entry.design = await verifyWorkspace(page, base);
       entry.V1 = await runV1(page, base, browserContext);
+      entry.B10 = await runB10(page, base);
       entry.V2a = await runV2a(page, base);
       entry.V2b = await runV2b(page, base);
       entry.V3V4 = await runV3V4(page, base);
-      console.log(`${channel} ${entry.version} · V1–V4 aprobado`);
+      console.log(`${channel} ${entry.version} · V1–V4 y B10 aprobados`);
     } finally {
       await browserContext.close();
       browserContext = undefined;

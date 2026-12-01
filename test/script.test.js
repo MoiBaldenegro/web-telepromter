@@ -46,6 +46,27 @@ test('descarta tanto el guion como el error de una selección obsoleta', async (
   }
 });
 
+test('invalida una lectura pendiente sin afectar la siguiente importación', async () => {
+  const importScript = createScriptImporter();
+  const obsolete = scriptFile('obsoleto.txt', 'Texto anterior');
+
+  for (const outcome of ['success', 'error']) {
+    const pending = Promise.withResolvers();
+    obsolete.arrayBuffer = () => pending.promise;
+    const first = importScript(obsolete);
+
+    importScript.invalidate();
+    if (outcome === 'success') pending.resolve(new TextEncoder().encode('Texto anterior'));
+    else pending.reject(new DOMException('Prueba', 'NotReadableError'));
+    assert.equal(await first, undefined);
+
+    assert.deepEqual(await importScript(scriptFile('nuevo.md', '# Guion nuevo')), {
+      text: '# Guion nuevo',
+      format: 'markdown',
+    });
+  }
+});
+
 function node(tag) {
   return {
     tag,
