@@ -813,6 +813,8 @@ async function runB10(page, base) {
 }
 
 try {
+  process.env.VITE_SUPABASE_URL = libraryFixture.url;
+  process.env.VITE_SUPABASE_PUBLISHABLE_KEY = libraryFixture.key;
   await mkdir(scratch, { recursive: true });
   tempDir = await mkdtemp(resolve(scratch, 'verify-e2e-'));
   const outDir = resolve(tempDir, 'dist');
@@ -820,7 +822,6 @@ try {
     root,
     logLevel: 'silent',
     build: { outDir },
-    define: { __SCRIPT_LIBRARY_CONFIG__: JSON.stringify(libraryFixture) },
   });
   server = await preview({
     root,

@@ -19,6 +19,7 @@ export async function verifyScriptLibrary(page, base) {
     };
     const send = (json, status = 200) => route.fulfill({ json, status, headers });
     if (method === 'OPTIONS') return route.fulfill({ status: 204, headers });
+    assert.equal(await request.headerValue('apikey'), libraryFixture.key);
     if (url.pathname === '/auth/v1/token') {
       return send({ access_token: 'fixture-session', refresh_token: 'fixture-refresh', token_type: 'bearer', expires_in: 3600, user });
     }
