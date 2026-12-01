@@ -107,7 +107,7 @@ Abrir en Chrome y Edge la URL `localhost` que imprime Vite y ejecutar V1–V4 de
 
 ## Validación manual pendiente (requiere una persona)
 
-Completar en Chrome y en Edge con cámara y micrófono reales, y anotar el resultado en la tabla anterior.
+Completar en Chrome y en Edge con cámara y micrófono reales, y anotar el resultado en la tabla anterior. Puede hacerse sobre `npm run preview` en `localhost` o sobre la URL HTTPS publicada (B09); ambos son orígenes seguros.
 
 1. **V3 con dispositivos reales.** Conceder cámara y micrófono, cargar el guion de 60 líneas, situarse en una línea intermedia y pulsar Grabar. Hablar y aparecer al inicio, después del final del guion y hacia el final de la toma. A los **cinco minutos** según un reloj externo, detener. Comprobar que se liberan ambos dispositivos y que se puede volver a grabar.
 2. **Descargar y reproducir.** Abrir el archivo local, reproducirlo de principio a fin con imagen y sonido y registrar: MIME efectivo, extensión, duración observada y tamaño. Confirmar que cubre los cinco minutos, incluido el tiempo con lectura en pausa o finalizada.

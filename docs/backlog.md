@@ -58,6 +58,13 @@ Orden de implementación propuesto por el issue #2 a partir de [la visión](visi
 - Ejecutar `npm ci`, `npm test` y `npm run build` y aplicar V1–V4 con la distribución estática de `npm run preview`. Guardar resultados en `docs/verification.md` por navegador con versión de navegador y Windows, fecha, entorno, resultado por verificación y MIME, extensión y duración observada en V3. Registrar cualquier fallo con pasos de reproducción y referencia a la tarea afectada.
 - Para dar por validado el MVP, todos los resultados deben pasar en ambos navegadores y el README debe permitir repetir instalación, ejecución y pruebas. Cualquier fallo queda pendiente de corrección y nueva verificación.
 
+## B09 — Publicación en GitHub Pages para revisión
+
+`p1` · `chore` · Depende de B01–B08 (completadas).
+
+- Publicar la distribución compilada para que una persona pueda revisar el producto en línea antes de la validación manual con dispositivos reales. Añadir `.github/workflows/deploy.yml` que, en cada push a `main` y de forma manual (`workflow_dispatch`), instale con `npm ci`, compile con `npm run build` y publique `dist/` con las acciones oficiales de GitHub Pages (`configure-pages`, `upload-pages-artifact`, `deploy-pages`) usando los permisos `pages: write` e `id-token: write`. Configurar el `base` de Vite para la ruta del proyecto (`/web-telepromter/`) o usar rutas relativas para que los assets carguen desde el subdirectorio de Pages, y actualizar la nota de despliegue de `README.md`. Añadir una prueba que verifique el workflow y el `base`.
+- Criterios de aceptación: (1) el workflow de despliegue existe, es válido y publica `dist/`; (2) tras el primer despliegue exitoso, `https://moibaldenegro.github.io/web-telepromter/` carga en Chrome y Edge sin errores de consola ni recursos 404; (3) `window.isSecureContext` es `true` y el botón Grabar solicita cámara y micrófono; (4) `npm test` y `npm run build` siguen pasando; (5) `README.md` documenta la URL publicada y cómo repetir el despliegue. Nota: activar Pages (`Settings → Pages → Source: GitHub Actions`) es un paso único que requiere una persona con permisos de administración del repositorio; sin ese ajuste el job de despliegue falla.
+
 ## Trazabilidad de los criterios de éxito
 
 | Criterio de la visión | Tareas responsables | Verificación en Chrome y Edge de escritorio en Windows |
@@ -102,13 +109,15 @@ Ejecutar cada caso por separado en Chrome y Edge de escritorio con un perfil de 
 
 ## Estado de implementación y lo que falta
 
-Revisado por el issue #11 (planificación) y actualizado por el issue #17 (planificación) el 2026-12-01.
+Revisado por el issue #11 (planificación) y actualizado por el issue #17 (planificación) el 2026-12-01, y de nuevo por el issue #17 tras la respuesta humana «despliega para poder ver».
 
 - `B01`–`B08`: **completadas**. Los módulos `src/script.js`, `preferences.js`, `reader.js`, `devices.js`, `capture.js`, `download.js`, `session.js` y su integración en `src/main.js` cubren el alcance de [la visión](vision.md).
 - **Automatización:** `npm test` pasa **90/90** y `npm run build` genera `dist/` correctamente (re-verificado el 2026-12-01). `npm run verify:e2e` compila, sirve `dist/` y ejecuta V1–V4 con medios simulados en Chrome y Edge. La CI de GitHub Actions (`.github/workflows/ci.yml`) ejecuta `npm ci`, `npm test`, `npm run build` y `npm run verify:e2e` en `windows-latest` con Node 22.x.
 - **README:** explica requisitos, instalación (`npm ci`), ejecución (`npm run dev`/`npm run preview`), pruebas (`npm test`), verificación e2e (`npm run verify:e2e`) y despliegue estático por HTTPS.
 - **Bloqueante para cerrar el MVP (requiere una persona):** completar la validación con cámara y micrófono reales en Chrome y Edge de escritorio en Windows: la toma de cinco minutos de V3 (grabar, detener, descargar y reproducir con imagen y sonido) y V4 con bloqueo real de permisos. Registrar el resultado en [verification.md](verification.md). Es el único paso que no puede ejecutar un agente.
 
+- **Siguiente paso de construcción (issue #17, respuesta humana):** publicar la distribución en GitHub Pages para que la persona mantenedora pueda ver el producto en línea antes de la validación manual. Ver [B09](#b09--publicación-en-github-pages-para-revisión).
+
 ### Trabajo siguiente
 
-No queda trabajo de construcción para el MVP: el alcance está completo y los pendientes no bloqueantes que se propusieron en el issue #11 ya se entregaron (e2e versionado #12, CI #13, documentación de despliegue HTTPS #14, corrección de fixtures CRLF #15 y estabilización de la aserción de imagen del e2e #16). El único paso pendiente es la validación manual con dispositivos reales descrita arriba, que requiere una persona. Por eso el MVP todavía **no** se marca como validado (`productionReady=false`).
+El alcance funcional del MVP (`B01`–`B08`) está completo y los pendientes no bloqueantes del issue #11 ya se entregaron (e2e versionado #12, CI #13, documentación de despliegue HTTPS #14, corrección de fixtures CRLF #15 y estabilización de la aserción de imagen del e2e #16). Tras la respuesta humana «despliega para poder ver», el siguiente paso de construcción es publicar la distribución (B09) para poder revisarla en línea. Después queda la validación manual con dispositivos reales (V3 de cinco minutos y V4) descrita en [verification.md](verification.md), que requiere una persona. Por eso el MVP todavía **no** se marca como validado (`productionReady=false`).

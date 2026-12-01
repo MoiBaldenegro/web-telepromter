@@ -79,3 +79,8 @@ npm run verify:e2e # V1–V4 con medios simulados en Chrome y Edge sobre dist/
 ```
 
 `npm test` (90/90), `npm run build` y `npm run verify:e2e` se verificaron correctamente el 2026-12-01. La CI (`.github/workflows/ci.yml`) ejecuta esos comandos en `windows-latest` con Node 22.x en cada push y pull request. La única validación pendiente es la toma real de cinco minutos con cámara y micrófono físicos (V3) y el bloqueo real de permisos (V4), documentada como validación manual en [verification.md](verification.md).
+
+
+### Publicación en GitHub Pages (B09, pendiente)
+
+Para que una persona pueda revisar el producto en línea antes de la validación manual, el issue #17 (respuesta humana «despliega para poder ver») añade B09: un workflow `.github/workflows/deploy.yml` que compila y publica `dist/` con las acciones oficiales de GitHub Pages. La aplicación se sirve como página de proyecto en `https://moibaldenegro.github.io/web-telepromter/`, así que el `base` de Vite debe apuntar a `/web-telepromter/` (o usar rutas relativas) para que `assets/` cargue desde el subdirectorio. Activar Pages (`Settings → Pages → Source: GitHub Actions`) es un paso único de una persona con permisos de administración. La grabación exige origen seguro: la URL de Pages es HTTPS y `localhost` también es seguro; ambas permiten `getUserMedia` y `MediaRecorder`.
